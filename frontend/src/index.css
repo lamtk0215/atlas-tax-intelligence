@@ -2,32 +2,99 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --atlas-bg: #f8fafc;
-  --atlas-surface: #ffffff;
-  --atlas-surface-muted: #f1f5f9;
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --border-subtle: #e2e8f0;
+  --accent-primary: #4f46e5;
+  --accent-soft: #eef2ff;
+  --warning-bg: #fffbeb;
+  --warning-border: #f59e0b;
+  --warning-text: #78350f;
+  --success-bg: #ecfdf5;
+  --success-border: #10b981;
+  --success-text: #065f46;
+  --danger-bg: #fff1f2;
+  --danger-border: #f43f5e;
+  --danger-text: #9f1239;
+  --info-bg: #f0f9ff;
+  --info-border: #0ea5e9;
+  --info-text: #075985;
+  /* Legacy aliases */
+  --atlas-bg: var(--bg-page);
+  --atlas-surface: var(--bg-surface);
+  --atlas-surface-muted: var(--bg-surface-subtle);
   --atlas-border: #cbd5e1;
-  --atlas-text: #0f172a;
-  --atlas-text-muted: #475569;
+  --atlas-text: var(--text-primary);
+  --atlas-text-muted: var(--text-muted);
   color-scheme: light;
 }
 
-.dark {
-  --atlas-bg: #020617;
-  --atlas-surface: #0f172a;
-  --atlas-surface-muted: #1e293b;
-  --atlas-border: #1e293b;
-  --atlas-text: #f1f5f9;
-  --atlas-text-muted: #94a3b8;
+.dark,
+[data-theme="dark"] {
+  --bg-page: #020617;
+  --bg-surface: #0f172a;
+  --bg-surface-subtle: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-subtle: #1e293b;
+  --accent-primary: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --warning-bg: rgba(245, 158, 11, 0.12);
+  --warning-border: rgba(245, 158, 11, 0.45);
+  --warning-text: #fde68a;
+  --success-bg: rgba(16, 185, 129, 0.12);
+  --success-border: rgba(16, 185, 129, 0.45);
+  --success-text: #a7f3d0;
+  --danger-bg: rgba(244, 63, 94, 0.12);
+  --danger-border: rgba(244, 63, 94, 0.45);
+  --danger-text: #fecdd3;
+  --info-bg: rgba(14, 165, 233, 0.12);
+  --info-border: rgba(14, 165, 233, 0.45);
+  --info-text: #bae6fd;
+  /* Legacy aliases */
+  --atlas-bg: var(--bg-page);
+  --atlas-surface: var(--bg-surface);
+  --atlas-surface-muted: var(--bg-surface-subtle);
+  --atlas-border: var(--border-subtle);
+  --atlas-text: var(--text-primary);
+  --atlas-text-muted: var(--text-muted);
   color-scheme: dark;
 }
 
-html.light body {
-  background-color: var(--atlas-bg);
-  color: var(--atlas-text);
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+/* Semantic callout helpers */
+.atlas-callout-warning {
+  background-color: var(--warning-bg);
+  border-color: var(--warning-border);
+  color: var(--warning-text);
+}
+.atlas-callout-success {
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+.atlas-callout-danger {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+.atlas-callout-info {
+  background-color: var(--info-bg);
+  border-color: var(--info-border);
+  color: var(--info-text);
 }
 
 /*
- * Light-theme contrast overrides for existing views that use dark slate utility classes.
+ * Light-theme contrast overrides for existing views using dark-first slate utilities.
  * Scoped strictly to html.light so dark mode remains completely untouched.
  */
 html.light .bg-slate-950,
@@ -37,7 +104,7 @@ html.light .bg-slate-950\/70,
 html.light .bg-slate-950\/60,
 html.light .bg-slate-950\/50,
 html.light .bg-slate-950\/40 {
-  background-color: #f8fafc !important;
+  background-color: var(--bg-page) !important;
 }
 
 html.light .bg-slate-900,
@@ -48,7 +115,7 @@ html.light .bg-slate-900\/70,
 html.light .bg-slate-900\/60,
 html.light .bg-slate-900\/50,
 html.light .bg-slate-900\/40 {
-  background-color: #ffffff !important;
+  background-color: var(--bg-surface) !important;
 }
 
 html.light .bg-slate-800,
@@ -57,12 +124,47 @@ html.light .bg-slate-800\/70,
 html.light .bg-slate-800\/60,
 html.light .bg-slate-800\/50,
 html.light .bg-slate-800\/40 {
-  background-color: #f1f5f9 !important;
+  background-color: var(--bg-surface-subtle) !important;
 }
 
 html.light .bg-slate-700,
 html.light .bg-slate-700\/50 {
   background-color: #e2e8f0 !important;
+}
+
+html.light .bg-amber-500\/10,
+html.light .bg-amber-500\/15,
+html.light .bg-amber-500\/20 {
+  background-color: var(--warning-bg) !important;
+}
+
+html.light .border-amber-500\/40,
+html.light .border-amber-500\/30 {
+  border-color: var(--warning-border) !important;
+}
+
+html.light .bg-emerald-500\/10,
+html.light .bg-emerald-500\/15,
+html.light .bg-emerald-500\/20 {
+  background-color: var(--success-bg) !important;
+}
+
+html.light .bg-sky-500\/10,
+html.light .bg-sky-500\/15,
+html.light .bg-sky-500\/20 {
+  background-color: var(--info-bg) !important;
+}
+
+html.light .bg-rose-500\/10,
+html.light .bg-rose-500\/15,
+html.light .bg-rose-500\/20 {
+  background-color: var(--danger-bg) !important;
+}
+
+html.light .bg-indigo-500\/10,
+html.light .bg-indigo-500\/15,
+html.light .bg-indigo-500\/20 {
+  background-color: var(--accent-soft) !important;
 }
 
 html.light .hover\:bg-slate-800:hover,
@@ -81,7 +183,7 @@ html.light .border-slate-800,
 html.light .border-slate-800\/80,
 html.light .border-slate-800\/70,
 html.light .border-slate-800\/60 {
-  border-color: #e2e8f0 !important;
+  border-color: var(--border-subtle) !important;
 }
 
 html.light .border-slate-700,
@@ -91,7 +193,7 @@ html.light .border-slate-700\/60 {
 }
 
 html.light .text-white {
-  color: #0f172a !important;
+  color: var(--text-primary) !important;
 }
 
 html.light .text-slate-100,
@@ -100,44 +202,61 @@ html.light .text-slate-200 {
 }
 
 html.light .text-slate-300 {
-  color: #334155 !important;
+  color: var(--text-secondary) !important;
 }
 
 html.light .text-slate-400 {
-  color: #475569 !important;
+  color: var(--text-muted) !important;
 }
 
 html.light .text-slate-500 {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
-/* Keep strong contrast for indigo / sky / emerald / amber / rose tinted badges & cards on light bg */
+/* Strong WCAG AA/AAA contrast for ALL tinted text including opacity modifiers */
 html.light .text-indigo-100,
 html.light .text-indigo-200,
-html.light .text-indigo-300 {
+html.light .text-indigo-300,
+html.light .text-indigo-300\/80 {
   color: #3730a3 !important;
 }
 
 html.light .text-sky-100,
 html.light .text-sky-200,
-html.light .text-sky-300 {
+html.light .text-sky-200\/80,
+html.light .text-sky-300,
+html.light .text-sky-300\/80,
+html.light .text-sky-400 {
   color: #075985 !important;
 }
 
 html.light .text-emerald-100,
 html.light .text-emerald-200,
-html.light .text-emerald-300 {
+html.light .text-emerald-200\/80,
+html.light .text-emerald-300,
+html.light .text-emerald-400,
+html.light .text-emerald-400\/80 {
   color: #065f46 !important;
 }
 
 html.light .text-amber-100,
+html.light .text-amber-100\/90,
 html.light .text-amber-200,
-html.light .text-amber-300 {
-  color: #92400e !important;
+html.light .text-amber-200\/80,
+html.light .text-amber-300,
+html.light .text-amber-300\/90,
+html.light .text-amber-400,
+html.light .text-yellow-100,
+html.light .text-yellow-200,
+html.light .text-yellow-300,
+html.light .text-yellow-400 {
+  color: var(--warning-text) !important;
 }
 
+html.light .text-rose-100,
 html.light .text-rose-200,
-html.light .text-rose-300 {
+html.light .text-rose-300,
+html.light .text-rose-400 {
   color: #9f1239 !important;
 }
 
@@ -173,4 +292,3 @@ html.light .bg-rose-600.text-white {
 html.light .fixed.inset-0.bg-slate-950\/75 {
   background-color: rgba(15, 23, 42, 0.45) !important;
 }
-

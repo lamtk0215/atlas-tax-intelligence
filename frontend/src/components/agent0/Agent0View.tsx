@@ -170,6 +170,8 @@ export const Agent0View: React.FC<Props> = ({
   const [activeStep, setActiveStep] = useState<StepNum>(session.purposeId ? 3 : 1);
   const [rosterOpen, setRosterOpen] = useState(false);
   const [promptInput, setPromptInput] = useState('');
+  const [promptError, setPromptError] = useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [parsedPreview, setParsedPreview] = useState<ParsedIntakePreview | null>(null);
   const [showAdvancedOverride, setShowAdvancedOverride] = useState(false);
 
@@ -218,9 +220,16 @@ export const Agent0View: React.FC<Props> = ({
 
   const handleAnalyzePrompt = (overrideText?: string) => {
     const text = (overrideText ?? promptInput).trim();
-    if (!text) return;
+    if (!text) {
+      setPromptError('Please enter a question below or click one of the Try examples.');
+      document.getElementById('agent0-freestyle-input')?.focus();
+      return;
+    }
+    setPromptError(null);
     if (overrideText !== undefined) setPromptInput(overrideText);
+    setIsAnalyzing(true);
     setParsedPreview(parseClientPrompt(text));
+    window.setTimeout(() => setIsAnalyzing(false), 180);
   };
 
   const handleConfirmPreview = () => {
@@ -432,26 +441,44 @@ export const Agent0View: React.FC<Props> = ({
               id="agent0-freestyle-input"
               rows={2}
               value={promptInput}
-              onChange={(e) => setPromptInput(e.target.value)}
+              onChange={(e) => {
+                setPromptInput(e.target.value);
+                if (promptError && e.target.value.trim()) setPromptError(null);
+              }}
               onKeyDown={(e) => {
-                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
                   handleAnalyzePrompt();
                 }
               }}
               placeholder="Ask in plain English or Chinese — e.g. My HK company year end is 31 March 2026, when is my Profits Tax Return due?"
-              className="flex-1 resize-none rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-400"
+              className={`flex-1 resize-none rounded-md border bg-slate-900 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-400 focus:outline-none ${
+                promptError
+                  ? 'border-rose-500 focus:border-rose-400'
+                  : 'border-slate-700 focus:border-indigo-400'
+              }`}
             />
             <button
               type="button"
               onClick={() => handleAnalyzePrompt()}
-              disabled={!promptInput.trim()}
-              className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
+              className={`shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold text-white transition cursor-pointer ${
+                promptInput.trim()
+                  ? 'bg-indigo-600 hover:bg-indigo-500'
+                  : 'bg-indigo-600/75 hover:bg-indigo-600'
+              }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              Analyze
+              <Sparkles className={`w-3.5 h-3.5 ${isAnalyzing ? 'animate-spin' : ''}`} />
+              {isAnalyzing ? 'Analyzing…' : 'Analyze'}
             </button>
           </div>
+          {promptError && (
+            <div
+              role="alert"
+              className="rounded border px-2.5 py-1.5 text-[11px] font-medium atlas-callout-danger"
+            >
+              {promptError}
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mr-1">
               Try:
@@ -1246,12 +1273,12 @@ export const Agent0View: React.FC<Props> = ({
 
           {/* Caveats Box */}
           {output.caveats.length > 0 && (
-            <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3.5 space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+            <div className="rounded-lg border p-3.5 space-y-1.5 atlas-callout-warning">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 Key Caveats &amp; Statutory Notes
               </div>
-              <ul className="space-y-1 text-[11px] text-amber-100/90 leading-relaxed list-disc list-inside">
+              <ul className="space-y-1 text-[11px] leading-relaxed list-disc list-inside">
                 {output.caveats.map((c, idx) => (
                   <li key={idx}>{c}</li>
                 ))}

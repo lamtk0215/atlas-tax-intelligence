@@ -127,9 +127,11 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
             Your Personalized Compliance Roadmap
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Enter your Hong Kong company&apos;s Incorporation Date or Financial Year End (FYE) in{' '}
-            <span className="font-medium text-slate-900 dark:text-slate-100">Agent 0</span> to
-            generate an interactive Year → Month → Exact Date timeline showing only the filings
+            Missing required date input: please complete{' '}
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
+              Agent 0 → Step 1 (Incorporation Date, Financial Year End Date, or Cessation Date)
+            </span>{' '}
+            to generate your interactive Year → Month → Exact Date timeline showing only the filings
             that apply to your entity.
           </p>
         </div>
