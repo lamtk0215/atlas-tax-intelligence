@@ -47,16 +47,35 @@ export const GlobalComparisonView: React.FC<{
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/70">
-            {rows.map((r) => (
-              <tr key={r.key} className="hover:bg-slate-800/30 align-top">
-                <td className="py-2.5 pr-4 font-medium text-slate-400">{r.label}</td>
-                {countries.map((c) => (
-                  <td key={c.id} className="py-2.5 pr-4 text-slate-200">
-                    {c.comparison[r.key]}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {rows.map((r) => {
+              const isFiling = r.key === 'filingDeadline';
+              const isPayment = r.key === 'paymentDeadline';
+              const rowBg = isFiling
+                ? 'bg-sky-500/5 hover:bg-sky-500/10'
+                : isPayment
+                  ? 'bg-amber-500/5 hover:bg-amber-500/10'
+                  : 'hover:bg-slate-800/30';
+              const labelColor = isFiling
+                ? 'text-sky-300 font-semibold'
+                : isPayment
+                  ? 'text-amber-300 font-semibold'
+                  : 'text-slate-400 font-medium';
+              const valueColor = isFiling
+                ? 'text-sky-200 font-semibold tabular-nums'
+                : isPayment
+                  ? 'text-amber-200 font-semibold tabular-nums'
+                  : 'text-slate-200';
+              return (
+                <tr key={r.key} className={`${rowBg} align-top transition-colors`}>
+                  <td className={`py-2.5 pr-4 ${labelColor}`}>{r.label}</td>
+                  {countries.map((c) => (
+                    <td key={c.id} className={`py-2.5 pr-4 ${valueColor}`}>
+                      {c.comparison[r.key]}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
