@@ -16,6 +16,7 @@ import { CoverageDashboard } from './components/coverage/CoverageDashboard';
 import { RequirementDetailPanel, type RequirementDetail } from './components/evidence/RequirementDetailPanel';
 import { YearEndMatrix } from './components/calendar/YearEndMatrix';
 import { GirMatrixView } from './components/gir/GirMatrixView';
+import { MasterComplianceDashboard } from './components/dashboard/MasterComplianceDashboard';
 import { PILOT_JURISDICTIONS, DEMO_JURISDICTIONS } from './data/demoJurisdictions';
 
 interface BundleRule {
@@ -36,6 +37,7 @@ interface BundleRule {
 }
 
 type NavId =
+  | 'dashboard'
   | 'explorer'
   | 'requirements'
   | 'calendar'
@@ -47,6 +49,7 @@ type NavId =
   | 'coverage';
 
 const NAV_ITEMS: { id: NavId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'dashboard', label: 'Master Compliance Dashboard', icon: ShieldCheck },
   { id: 'explorer', label: 'Jurisdiction Explorer', icon: Globe },
   { id: 'requirements', label: 'Rules (Tax / IFRS / Co. Law)', icon: FileText },
   { id: 'calendar', label: 'Global Filing Calendar', icon: Calendar },
@@ -66,7 +69,7 @@ const JURISDICTION_NAMES: Record<string, string> = {
 };
 
 export default function App() {
-  const [activeNav, setActiveNav] = useState<NavId>('explorer');
+  const [activeNav, setActiveNav] = useState<NavId>('dashboard');
   const [showDemoData, setShowDemoData] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [rules, setRules] = useState<BundleRule[]>([]);
@@ -212,8 +215,10 @@ export default function App() {
         <div className="p-6 space-y-6">
           <CoverageDashboard counts={counts} />
 
-          {activeNav === 'yearend' ? (
-            <YearEndMatrix jurisdictionName="United Arab Emirates (Pilot 1)" />
+          {activeNav === 'dashboard' ? (
+            <MasterComplianceDashboard />
+          ) : activeNav === 'yearend' ? (
+            <YearEndMatrix jurisdictionName="Hong Kong SAR (Reference Entity)" />
           ) : activeNav === 'gir' ? (
             <GirMatrixView />
           ) : activeNav === 'requirements' ? (
