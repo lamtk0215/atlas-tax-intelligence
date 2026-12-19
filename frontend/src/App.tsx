@@ -1,152 +1,66 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Globe,
-  FileText,
+  MapPin,
   Calendar,
-  Grid,
+  FileCheck2,
+  Landmark,
+  Columns3,
   Bell,
-  ShieldCheck,
   BookOpen,
-  Table,
-  Settings,
+  GitBranch,
   AlertTriangle,
-  Search,
 } from 'lucide-react';
-import { CoverageDashboard } from './components/coverage/CoverageDashboard';
-import { RequirementDetailPanel, type RequirementDetail } from './components/evidence/RequirementDetailPanel';
-import { YearEndMatrix } from './components/calendar/YearEndMatrix';
-import { GirMatrixView } from './components/gir/GirMatrixView';
+import { COUNTRY_PROFILES } from './data/countryIntelligence';
+import { CountryIntelligenceView } from './components/country/CountryIntelligenceView';
+import { GlobalComparisonView } from './components/country/GlobalComparisonView';
 import { MasterComplianceDashboard } from './components/dashboard/MasterComplianceDashboard';
-import { PILOT_JURISDICTIONS, DEMO_JURISDICTIONS } from './data/demoJurisdictions';
-
-interface BundleRule {
-  id?: string;
-  rule_id: string;
-  jurisdiction_id: string;
-  category: string;
-  requirement_name: string;
-  legal_summary: string | null;
-  deadline_logic?: string | null;
-  effective_from: string | null;
-  source_citation_ids?: string[];
-  supporting_extract?: string | null;
-  source_url?: string | null;
-  evidence_status: string;
-  review_status: string;
-  last_verified_at?: string | null;
-}
 
 type NavId =
-  | 'dashboard'
-  | 'explorer'
-  | 'requirements'
+  | 'overview'
+  | 'country'
   | 'calendar'
-  | 'yearend'
+  | 'filing'
+  | 'payment'
+  | 'comparison'
   | 'updates'
-  | 'validation'
   | 'sources'
-  | 'gir'
-  | 'coverage';
+  | 'events';
 
 const NAV_ITEMS: { id: NavId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'dashboard', label: 'Master Compliance Dashboard', icon: ShieldCheck },
-  { id: 'explorer', label: 'Jurisdiction Explorer', icon: Globe },
-  { id: 'requirements', label: 'Rules (Tax / IFRS / Co. Law)', icon: FileText },
-  { id: 'calendar', label: 'Global Filing Calendar', icon: Calendar },
-  { id: 'yearend', label: 'Year-End Matrix', icon: Grid },
+  { id: 'overview', label: 'Global Overview', icon: Globe },
+  { id: 'country', label: 'Country Intelligence', icon: MapPin },
+  { id: 'calendar', label: 'Tax Compliance Calendar', icon: Calendar },
+  { id: 'filing', label: 'Filing Requirements', icon: FileCheck2 },
+  { id: 'payment', label: 'Tax Payment & Assessment', icon: Landmark },
+  { id: 'comparison', label: 'Global Comparison', icon: Columns3 },
   { id: 'updates', label: 'Regulatory Updates', icon: Bell },
-  { id: 'validation', label: 'Validation Centre', icon: ShieldCheck },
-  { id: 'sources', label: 'Source Library', icon: BookOpen },
-  { id: 'gir', label: 'GIR Information Matrix', icon: Table },
-  { id: 'coverage', label: 'Data Coverage', icon: Settings },
+  { id: 'sources', label: 'Sources & References', icon: BookOpen },
+  { id: 'events', label: 'Corporate Events (HK)', icon: GitBranch },
 ];
 
-const JURISDICTION_NAMES: Record<string, string> = {
-  ae: 'United Arab Emirates',
-  hk: 'Hong Kong SAR',
-  au: 'Australia',
-  gb: 'United Kingdom',
-};
-
 export default function App() {
-  const [activeNav, setActiveNav] = useState<NavId>('dashboard');
-  const [showDemoData, setShowDemoData] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [rules, setRules] = useState<BundleRule[]>([]);
-  const [selectedRuleId, setSelectedRuleId] = useState<string | null>(null);
+  const [activeNav, setActiveNav] = useState<NavId>('country');
+  const [selectedCountryId, setSelectedCountryId] = useState<string>('hk');
+  const [showDisclaimer, setShowDisclaimer] = useState(true);
 
-  useEffect(() => {
-    fetch('./data/rules-bundle.json')
-      .then((res) => (res.ok ? res.json() : { rules: [] }))
-      .then((data) => {
-        const loaded: BundleRule[] = Array.isArray(data.rules) ? data.rules : [];
-        setRules(loaded);
-        if (loaded.length > 0) {
-          setSelectedRuleId(loaded[0].rule_id);
-        }
-      })
-      .catch(() => setRules([]));
-  }, []);
+  const selectedCountry =
+    COUNTRY_PROFILES.find((c) => c.id === selectedCountryId) ?? COUNTRY_PROFILES[0];
 
-  const jurisdictions = showDemoData
-    ? [...PILOT_JURISDICTIONS, ...DEMO_JURISDICTIONS]
-    : PILOT_JURISDICTIONS;
-
-  const filtered = jurisdictions.filter(
-    (j) =>
-      j.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      j.iso_code.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const filteredRules = rules.filter(
-    (r) =>
-      r.requirement_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (JURISDICTION_NAMES[r.jurisdiction_id] ?? r.jurisdiction_id)
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase())
-  );
-
-  const selectedRule = rules.find((r) => r.rule_id === selectedRuleId) ?? null;
-  const selectedDetail: RequirementDetail | null = selectedRule
-    ? {
-        id: selectedRule.id ?? selectedRule.rule_id,
-        jurisdictionName: JURISDICTION_NAMES[selectedRule.jurisdiction_id] ?? selectedRule.jurisdiction_id,
-        requirementName: selectedRule.requirement_name,
-        category: selectedRule.category,
-        evidenceStatus: selectedRule.evidence_status,
-        reviewStatus: selectedRule.review_status,
-        legalSummary: selectedRule.legal_summary,
-        deadlineLogic: selectedRule.deadline_logic ?? null,
-        exactCitation:
-          selectedRule.source_citation_ids && selectedRule.source_citation_ids.length > 0
-            ? selectedRule.source_citation_ids.join(', ')
-            : null,
-        supportingExtract: selectedRule.supporting_extract ?? null,
-        sourceUrl: selectedRule.source_url ?? null,
-        lastVerifiedAt: selectedRule.last_verified_at ?? null,
-      }
-    : null;
-
-  const counts = {
-    verified: rules.filter((r) => r.evidence_status === 'VERIFIED').length,
-    reviewed: rules.filter((r) => r.evidence_status === 'REVIEWED').length,
-    pendingReview: rules.filter((r) => r.evidence_status === 'PENDING_REVIEW').length,
-    missing: rules.filter((r) => r.evidence_status === 'MISSING').length + (showDemoData ? 1 : 0),
-    notResearched: rules.filter((r) => r.evidence_status === 'NOT_RESEARCHED').length,
-    conflict: rules.filter((r) => r.evidence_status === 'CONFLICT').length,
-    outdated: rules.filter((r) => r.evidence_status === 'OUTDATED').length,
+  const handleJumpToCountry = (id: string) => {
+    setSelectedCountryId(id);
+    setActiveNav('country');
   };
 
   return (
     <div className="min-h-screen flex bg-slate-950 text-slate-100">
       {/* Sidebar */}
-      <aside className="w-64 border-r border-slate-800 bg-slate-900/60 flex flex-col">
-        <div className="p-4 border-b border-slate-800">
-          <div className="text-lg font-bold tracking-tight text-white">ATLAS</div>
-          <div className="text-xs text-slate-400">Corporate Tax Intelligence</div>
+      <aside className="w-60 shrink-0 border-r border-slate-800 bg-slate-900/70 flex flex-col">
+        <div className="px-4 py-3.5 border-b border-slate-800">
+          <div className="text-base font-bold tracking-tight text-white">ATLAS</div>
+          <div className="text-[11px] text-slate-400">Global Corporate Tax Intelligence</div>
         </div>
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 p-2.5 space-y-0.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeNav === item.id;
@@ -154,7 +68,7 @@ export default function App() {
               <button
                 key={item.id}
                 onClick={() => setActiveNav(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition ${
                   active
                     ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
                     : 'text-slate-300 hover:bg-slate-800/70'
@@ -166,140 +80,146 @@ export default function App() {
             );
           })}
         </nav>
-        <div className="p-4 border-t border-slate-800 text-xs text-slate-400">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showDemoData}
-              onChange={(e) => setShowDemoData(e.target.checked)}
-              className="rounded border-slate-600 bg-slate-800"
-            />
-            <span>Include Demo Fixtures</span>
-          </label>
+        <div className="p-3 border-t border-slate-800 text-[10px] text-slate-500 leading-relaxed">
+          No Evidence, No Conclusion. Always verify statutory deadlines against official notices & local counsel.
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main Workspace */}
       <main className="flex-1 flex flex-col min-w-0">
-        {showDemoData && (
-          <div className="bg-amber-500/20 border-b border-amber-500/40 px-6 py-2 flex items-center gap-2 text-amber-200 text-sm">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>
-              <strong>DEMO MODE ENABLED:</strong> Visual test fixtures are displayed alongside
-              pilot jurisdictions. Demo records are not legal advice.
-            </span>
+        {showDisclaimer && (
+          <div className="bg-amber-500/10 border-b border-amber-500/30 px-5 py-1.5 flex items-center justify-between gap-2 text-[11px] text-amber-200">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                Knowledge & compliance research tool — items marked <strong>Partially Verified</strong>,{' '}
+                <strong>Pending Verification</strong>, or <strong>Illustrative</strong> require official confirmation before filing.
+              </span>
+            </div>
+            <button
+              onClick={() => setShowDisclaimer(false)}
+              className="text-amber-300 hover:text-white text-[10px] underline shrink-0"
+            >
+              Dismiss
+            </button>
           </div>
         )}
 
-        <header className="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl font-semibold text-white">
-              {NAV_ITEMS.find((n) => n.id === activeNav)?.label}
-            </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Principle: No Evidence, No Conclusion · Tax · IFRS · Company Law
-            </p>
-          </div>
-          <div className="relative w-72">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search jurisdiction, rule, category..."
-              className="w-full pl-9 pr-3 py-1.5 text-sm rounded-md bg-slate-900 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500"
-            />
+        <header className="px-5 py-3 border-b border-slate-800 flex items-center justify-between gap-4">
+          <h1 className="text-base font-semibold text-white">
+            {NAV_ITEMS.find((n) => n.id === activeNav)?.label}
+          </h1>
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <span>Quick Switch:</span>
+            {COUNTRY_PROFILES.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => handleJumpToCountry(c.id)}
+                className={`px-2 py-0.5 rounded border text-xs transition ${
+                  c.id === selectedCountryId && activeNav === 'country'
+                    ? 'border-sky-500/50 bg-sky-500/20 text-sky-200'
+                    : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                {c.flag} {c.id.toUpperCase()}
+              </button>
+            ))}
           </div>
         </header>
 
-        <div className="p-6 space-y-6">
-          <CoverageDashboard counts={counts} />
-
-          {activeNav === 'dashboard' ? (
-            <MasterComplianceDashboard />
-          ) : activeNav === 'yearend' ? (
-            <YearEndMatrix jurisdictionName="Hong Kong SAR (Reference Entity)" />
-          ) : activeNav === 'gir' ? (
-            <GirMatrixView />
-          ) : activeNav === 'requirements' ? (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-1 space-y-2 max-h-[60vh] overflow-y-auto pr-1">
-                {filteredRules.map((r) => {
-                  const active = r.rule_id === selectedRuleId;
-                  return (
-                    <button
-                      key={r.rule_id}
-                      onClick={() => setSelectedRuleId(r.rule_id)}
-                      className={`w-full text-left p-3 rounded-lg border transition ${
-                        active
-                          ? 'border-sky-500/50 bg-sky-500/10'
-                          : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/60'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wider text-slate-400">
-                        <span>{JURISDICTION_NAMES[r.jurisdiction_id] ?? r.jurisdiction_id}</span>
-                        <span
-                          className={
-                            r.evidence_status === 'VERIFIED'
-                              ? 'text-emerald-400'
-                              : 'text-slate-400'
-                          }
-                        >
-                          {r.evidence_status}
-                        </span>
+        <div className="p-5 space-y-5">
+          {activeNav === 'overview' ? (
+            <section className="space-y-4">
+              <div>
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
+                  Select a Jurisdiction
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Click any country to open its consolidated Tax Overview, Master Compliance Calendar, Filing Matrix, Payment Rules & Checklist in one view.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {COUNTRY_PROFILES.map((c) => (
+                  <button
+                    key={c.id}
+                    onClick={() => handleJumpToCountry(c.id)}
+                    className="text-left rounded-lg border border-slate-800 bg-slate-900/60 hover:border-sky-500/50 hover:bg-slate-900 p-4 transition space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-base font-semibold text-white">
+                        {c.flag} {c.name}
+                      </span>
+                      <span className="text-[10px] px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-amber-300">
+                        {c.coverageLabel}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
+                      <div>
+                        <span className="text-slate-500">Authority:</span> {c.taxAuthority}
                       </div>
-                      <div className="text-sm font-medium text-white mt-1">{r.requirement_name}</div>
-                      <div className="text-xs text-slate-400 mt-0.5">{r.category}</div>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="lg:col-span-2">
-                <RequirementDetailPanel item={selectedDetail} />
-              </div>
-            </div>
-          ) : (
-            <section className="space-y-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
-                Jurisdictions ({filtered.length})
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filtered.map((j) => {
-                  const jRules = rules.filter((r) => r.jurisdiction_id === j.id);
-                  const jVerified = jRules.filter((r) => r.evidence_status === 'VERIFIED').length;
-                  return (
-                    <div
-                      key={j.id}
-                      className="rounded-lg border border-slate-800 bg-slate-900/50 p-4 flex flex-col justify-between"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-white">{j.name}</span>
-                            <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                              {j.level}
-                            </span>
-                            {j.is_demo && (
-                              <span className="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                DEMO
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-slate-400 mt-1">
-                            {j.is_demo
-                              ? j.note
-                              : `${jVerified} verified / ${jRules.length} tracked rules (Tax, IFRS, Company Law)`}
-                          </p>
-                        </div>
-                        <span className="text-xs font-medium px-2.5 py-1 rounded-full border border-slate-700 bg-slate-800 text-slate-300">
-                          {jVerified > 0 ? 'PARTIAL' : j.coverage_status}
-                        </span>
+                      <div>
+                        <span className="text-slate-500">Rate:</span> {c.summary.headlineRate}
+                      </div>
+                      <div>
+                        <span className="text-slate-500">Filing:</span> {c.summary.nextFilingSummary}
+                      </div>
+                      <div>
+                        <span className="text-slate-500">Payment:</span> {c.summary.nextPaymentSummary}
                       </div>
                     </div>
-                  );
-                })}
+                  </button>
+                ))}
               </div>
             </section>
+          ) : activeNav === 'country' ? (
+            <CountryIntelligenceView
+              country={selectedCountry}
+              allCountries={COUNTRY_PROFILES}
+              onSelectCountry={setSelectedCountryId}
+              focusSection="all"
+            />
+          ) : activeNav === 'calendar' ? (
+            <CountryIntelligenceView
+              country={selectedCountry}
+              allCountries={COUNTRY_PROFILES}
+              onSelectCountry={setSelectedCountryId}
+              focusSection="calendar"
+            />
+          ) : activeNav === 'filing' ? (
+            <CountryIntelligenceView
+              country={selectedCountry}
+              allCountries={COUNTRY_PROFILES}
+              onSelectCountry={setSelectedCountryId}
+              focusSection="filing"
+            />
+          ) : activeNav === 'payment' ? (
+            <CountryIntelligenceView
+              country={selectedCountry}
+              allCountries={COUNTRY_PROFILES}
+              onSelectCountry={setSelectedCountryId}
+              focusSection="payment"
+            />
+          ) : activeNav === 'updates' ? (
+            <CountryIntelligenceView
+              country={selectedCountry}
+              allCountries={COUNTRY_PROFILES}
+              onSelectCountry={setSelectedCountryId}
+              focusSection="updates"
+            />
+          ) : activeNav === 'sources' ? (
+            <CountryIntelligenceView
+              country={selectedCountry}
+              allCountries={COUNTRY_PROFILES}
+              onSelectCountry={setSelectedCountryId}
+              focusSection="sources"
+            />
+          ) : activeNav === 'comparison' ? (
+            <GlobalComparisonView
+              countries={COUNTRY_PROFILES}
+              onSelectCountry={handleJumpToCountry}
+            />
+          ) : (
+            <MasterComplianceDashboard />
           )}
         </div>
       </main>
