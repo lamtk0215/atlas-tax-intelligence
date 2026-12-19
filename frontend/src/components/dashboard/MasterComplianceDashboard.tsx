@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Clock,
   ExternalLink,
+  RotateCcw,
   Search,
+  Sparkles,
   AlertTriangle,
   Building2,
   Landmark,
@@ -68,12 +70,38 @@ const categoryChipClass = (cat?: CorporateEvent['category']) => {
   }
 };
 
-export const MasterComplianceDashboard: React.FC = () => {
+interface Props {
+  highlightedEventIds?: string[];
+  preferredEventId?: string;
+  highlightedDomains?: ('tax' | 'registry' | 'audit')[];
+  agent0Summary?: string;
+  onReturnToAgent0?: () => void;
+  onResetAgent0?: () => void;
+}
+
+export const MasterComplianceDashboard: React.FC<Props> = ({
+  highlightedEventIds = [],
+  preferredEventId,
+  highlightedDomains = [],
+  agent0Summary,
+  onReturnToAgent0,
+  onResetAgent0,
+}) => {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('ALL');
   const [selectedEventId, setSelectedEventId] = useState<string>(
-    HK_CORPORATE_EVENTS[0]?.id ?? ''
+    preferredEventId ?? HK_CORPORATE_EVENTS[0]?.id ?? ''
   );
+
+  useEffect(() => {
+    if (preferredEventId) {
+      setCategoryFilter('ALL');
+      setSearch('');
+      setSelectedEventId(preferredEventId);
+    }
+  }, [preferredEventId]);
+
+  const hasHighlights = Boolean(agent0Summary || highlightedEventIds.length > 0);
 
   const filteredEvents = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -139,6 +167,38 @@ export const MasterComplianceDashboard: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      {hasHighlights && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-indigo-400/40 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-100">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+            <span className="truncate">
+              <strong className="text-indigo-200">Highlighted by Agent 0:</strong>{' '}
+              {agent0Summary ?? 'Matched corporate workflows'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {onReturnToAgent0 && (
+              <button
+                type="button"
+                onClick={onReturnToAgent0}
+                className="text-[11px] text-indigo-200 hover:text-white hover:underline font-medium"
+              >
+                Back to Agent 0
+              </button>
+            )}
+            {onResetAgent0 && (
+              <button
+                type="button"
+                onClick={onResetAgent0}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-indigo-400/40 bg-indigo-500/15 text-[11px] text-indigo-200 hover:bg-indigo-500/25 transition"
+              >
+                <RotateCcw className="w-3 h-3" /> Reset
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Header & Category Filter Strip */}
       <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -199,19 +259,24 @@ export const MasterComplianceDashboard: React.FC = () => {
           ) : (
             filteredEvents.map((ev) => {
               const active = ev.id === selectedEvent?.id;
+              const isHighlighted = highlightedEventIds.includes(ev.id);
               return (
                 <button
                   key={ev.id}
                   onClick={() => setSelectedEventId(ev.id)}
                   aria-pressed={active}
                   className={`w-full text-left px-3 py-2.5 rounded-md border text-xs transition ${
-                    active
-                      ? 'border-sky-500/60 bg-sky-500/15 text-white'
-                      : 'border-slate-800 bg-slate-950/40 text-slate-300 hover:bg-slate-800/60 hover:border-slate-700'
+                    active && isHighlighted
+                      ? 'border-indigo-400/80 border-l-2 border-l-indigo-400 bg-indigo-500/20 text-white'
+                      : isHighlighted
+                        ? 'border-indigo-400/50 border-l-2 border-l-indigo-400 bg-indigo-500/10 text-slate-100 hover:bg-indigo-500/15'
+                        : active
+                          ? 'border-sky-500/60 bg-sky-500/15 text-white'
+                          : 'border-slate-800 bg-slate-950/40 text-slate-300 hover:bg-slate-800/60 hover:border-slate-700'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`font-medium leading-snug ${active ? 'text-white' : 'text-slate-200'}`}>
+                    <span className={`font-medium leading-snug ${active || isHighlighted ? 'text-white' : 'text-slate-200'}`}>
                       {ev.name}
                     </span>
                     <span
@@ -224,10 +289,15 @@ export const MasterComplianceDashboard: React.FC = () => {
                       {ev.headlineDeadline ?? 'Check window'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 mt-1.5">
+                  <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                     {ev.category && (
                       <span className={`text-[10px] px-1.5 py-0.5 rounded border ${categoryChipClass(ev.category)}`}>
                         {ev.category}
+                      </span>
+                    )}
+                    {isHighlighted && (
+                      <span className="px-1.5 py-0.2 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200">
+                        Agent 0
                       </span>
                     )}
                     {ev.priority === 'Core Deep-Dive' && (
@@ -346,16 +416,30 @@ export const MasterComplianceDashboard: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             {domains.map(({ key, label, icon: Icon, accent, data }) => {
               const dot = verificationDot(data.researchStatus);
+              const isDomainHighlighted =
+                highlightedEventIds.includes(selectedEvent.id) &&
+                highlightedDomains.includes(key);
               return (
                 <div
                   key={key}
-                  className="rounded-lg border border-slate-800 bg-slate-900/70 p-3.5 flex flex-col gap-2.5"
+                  className={`rounded-lg border p-3.5 flex flex-col gap-2.5 transition-colors ${
+                    isDomainHighlighted
+                      ? 'border-indigo-400/50 ring-1 ring-indigo-400/40 bg-indigo-500/5'
+                      : 'border-slate-800 bg-slate-900/70'
+                  }`}
                 >
                   {/* 1. Domain Header + Action Status Badge */}
                   <div className="space-y-1.5">
-                    <div className="flex items-center gap-1.5 font-semibold text-slate-100">
-                      <Icon className={`w-3.5 h-3.5 shrink-0 ${accent}`} />
-                      <span>{label}</span>
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1.5 font-semibold text-slate-100">
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${accent}`} />
+                        <span>{label}</span>
+                      </div>
+                      {isDomainHighlighted && (
+                        <span className="px-1.5 py-0.2 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200 shrink-0">
+                          Agent 0
+                        </span>
+                      )}
                     </div>
                     <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded border ${statusBadgeClass(data.status)}`}>
                       {statusShortLabel(data.status)}

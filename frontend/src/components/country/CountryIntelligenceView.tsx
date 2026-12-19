@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
   CheckSquare,
@@ -8,7 +8,9 @@ import {
   Download,
   ExternalLink,
   Landmark,
+  RotateCcw,
   Search,
+  Sparkles,
   Square,
 } from 'lucide-react';
 import {
@@ -18,6 +20,7 @@ import {
   type DocRequirementStatus,
   type VerificationLabel,
 } from '../../data/countryIntelligence';
+import type { Agent0Highlights } from '../../data/agent0Engine';
 
 export type FyeCode = 'M' | 'D' | 'N';
 type DomainFilter = 'ALL' | 'TAX' | 'REGISTRY' | 'AUDIT' | 'EMPLOYER' | 'MPF';
@@ -31,6 +34,10 @@ interface Props {
   onSelectFyeCode?: (code: FyeCode) => void;
   taxYear?: string;
   focusSection?: 'all' | 'calendar' | 'filing' | 'payment' | 'updates' | 'sources';
+  agent0Highlights?: Agent0Highlights;
+  focusRowId?: string;
+  onReturnToAgent0?: () => void;
+  onResetAgent0?: () => void;
 }
 
 const verificationDot = (status: VerificationLabel) => {
@@ -137,6 +144,10 @@ export const CountryIntelligenceView: React.FC<Props> = ({
   selectedFyeCode = 'M',
   onSelectFyeCode,
   taxYear = '2025/26',
+  agent0Highlights,
+  focusRowId,
+  onReturnToAgent0,
+  onResetAgent0,
 }) => {
   const [domainFilter, setDomainFilter] = useState<DomainFilter>('ALL');
   const [freqFilter, setFreqFilter] = useState<FreqFilter>('ALL');
@@ -149,6 +160,35 @@ export const CountryIntelligenceView: React.FC<Props> = ({
     paymentRules: false,
     specialRules: false,
   });
+
+  const isAgent0Active = Boolean(agent0Highlights?.active);
+  const highlightedRowIds = agent0Highlights?.active ? agent0Highlights.calendarRowIds : [];
+  const highlightedChecklistIds = agent0Highlights?.active ? agent0Highlights.checklistIds : [];
+  const highlightedSpecialRules = agent0Highlights?.active ? agent0Highlights.specialRuleTitles : [];
+
+  const highlightSignature = agent0Highlights?.active
+    ? `${agent0Highlights.summary}|${agent0Highlights.primaryCalendarRowId ?? ''}|${agent0Highlights.autoExpandPanels.join(',')}`
+    : '';
+
+  useEffect(() => {
+    if (!agent0Highlights?.active && !focusRowId) return;
+    setDomainFilter('ALL');
+    setFreqFilter('ALL');
+    setSearch('');
+    const targetRow = focusRowId ?? agent0Highlights?.primaryCalendarRowId;
+    if (targetRow) {
+      setExpandedRowId(targetRow);
+    }
+    if (agent0Highlights?.active && agent0Highlights.autoExpandPanels.length > 0) {
+      setOpenPanel((prev) => {
+        const next = { ...prev };
+        for (const p of agent0Highlights.autoExpandPanels) {
+          next[p] = true;
+        }
+        return next;
+      });
+    }
+  }, [highlightSignature, focusRowId]);
 
   const availableDomains = useMemo<DomainFilter[]>(() => {
     const candidates: DomainFilter[] = ['TAX', 'REGISTRY', 'AUDIT', 'EMPLOYER', 'MPF'];
@@ -282,6 +322,38 @@ export const CountryIntelligenceView: React.FC<Props> = ({
 
   return (
     <div className="space-y-4">
+      {isAgent0Active && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-indigo-400/40 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-100">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+            <span className="truncate">
+              <strong className="text-indigo-200">Highlighted by Agent 0:</strong>{' '}
+              {agent0Highlights?.summary}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {onReturnToAgent0 && (
+              <button
+                type="button"
+                onClick={onReturnToAgent0}
+                className="text-[11px] text-indigo-200 hover:text-white hover:underline font-medium"
+              >
+                Back to Agent 0
+              </button>
+            )}
+            {onResetAgent0 && (
+              <button
+                type="button"
+                onClick={onResetAgent0}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-indigo-400/40 bg-indigo-500/15 text-[11px] text-indigo-200 hover:bg-indigo-500/25 transition"
+              >
+                <RotateCcw className="w-3 h-3" /> Reset
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* 1. 3-Card Date-First Action Horizon Strip */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div className="rounded-lg border border-sky-500/35 bg-sky-500/10 p-3.5 space-y-1">
@@ -426,6 +498,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
               ) : (
                 filteredCalendar.map((row) => {
                   const isExpanded = expandedRowId === row.id;
+                  const isHighlighted = highlightedRowIds.includes(row.id);
                   const primaryDate = getPrimaryDeadline(row);
                   const extChip = getExtensionChip(row);
                   const pay = shortPaymentBadge(row.paymentDeadline);
@@ -444,11 +517,15 @@ export const CountryIntelligenceView: React.FC<Props> = ({
                           }
                         }}
                         className={`cursor-pointer align-top transition-colors focus:outline-none focus:bg-slate-800/45 ${
-                          isExpanded ? 'bg-slate-800/45' : 'hover:bg-slate-800/30'
+                          isHighlighted
+                            ? 'border-l-2 border-l-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/15'
+                            : isExpanded
+                              ? 'bg-slate-800/45'
+                              : 'hover:bg-slate-800/30'
                         }`}
                       >
                         {/* Col 1: Filing Date / Window */}
-                        <td className="py-3 pr-3">
+                        <td className="py-3 pl-2 pr-3">
                           <div className="inline-block rounded-md border border-sky-500/35 bg-sky-500/10 px-2 py-1 font-mono text-[11px] font-semibold text-sky-200 tabular-nums leading-snug">
                             {primaryDate}
                           </div>
@@ -482,8 +559,13 @@ export const CountryIntelligenceView: React.FC<Props> = ({
 
                         {/* Col 4: Obligation & Owner */}
                         <td className="py-3 pr-3">
-                          <div className="font-medium text-slate-100 leading-snug">
-                            {row.obligation}
+                          <div className="font-medium text-slate-100 leading-snug flex flex-wrap items-center gap-1.5">
+                            <span>{row.obligation}</span>
+                            {isHighlighted && (
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200">
+                                Agent 0
+                              </span>
+                            )}
                           </div>
                           <div className="flex items-center gap-2 mt-1">
                             <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 text-[10px] font-medium text-slate-300">
@@ -701,11 +783,16 @@ export const CountryIntelligenceView: React.FC<Props> = ({
                       .filter((item) => item.bucket === bucket)
                       .map((item) => {
                         const done = !!checkedIds[item.id];
+                        const isItemHighlighted = highlightedChecklistIds.includes(item.id);
                         return (
                           <button
                             key={item.id}
                             onClick={() => toggleCheck(item.id)}
-                            className="w-full flex items-start gap-2 text-left text-[11px] hover:text-white"
+                            className={`w-full flex items-start gap-2 text-left text-[11px] hover:text-white rounded px-1.5 py-1 transition ${
+                              isItemHighlighted
+                                ? 'border-l-2 border-l-indigo-400 bg-indigo-500/10 ring-1 ring-indigo-400/40'
+                                : ''
+                            }`}
                           >
                             {done ? (
                               <CheckSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
@@ -714,6 +801,11 @@ export const CountryIntelligenceView: React.FC<Props> = ({
                             )}
                             <span className={done ? 'line-through text-slate-500' : 'text-slate-200'}>
                               {item.label} <span className="text-slate-500">({item.required})</span>
+                              {isItemHighlighted && (
+                                <span className="ml-1.5 inline-block px-1 py-0.2 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200">
+                                  Agent 0
+                                </span>
+                              )}
                             </span>
                           </button>
                         );
@@ -778,10 +870,25 @@ export const CountryIntelligenceView: React.FC<Props> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 {country.specialRules.map((sr) => {
                   const dot = verificationDot(sr.verification);
+                  const isRuleHighlighted = highlightedSpecialRules.includes(sr.title);
                   return (
-                    <div key={sr.title} className="rounded border border-slate-800 bg-slate-950/50 p-3 space-y-1">
+                    <div
+                      key={sr.title}
+                      className={`rounded border p-3 space-y-1 transition-colors ${
+                        isRuleHighlighted
+                          ? 'border-indigo-400/60 border-l-2 border-l-indigo-400 bg-indigo-500/10 ring-1 ring-indigo-400/40'
+                          : 'border-slate-800 bg-slate-950/50'
+                      }`}
+                    >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-white">{sr.title}</span>
+                        <span className="font-semibold text-white flex items-center gap-1.5 flex-wrap">
+                          <span>{sr.title}</span>
+                          {isRuleHighlighted && (
+                            <span className="px-1.5 py-0.2 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200">
+                              Agent 0
+                            </span>
+                          )}
+                        </span>
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${dot.color}`}
                           title={dot.title}
