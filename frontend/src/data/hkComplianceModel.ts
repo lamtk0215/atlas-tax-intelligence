@@ -107,7 +107,7 @@ export const HK_BAU_TASKS: UnifiedComplianceTask[] = [
     domain: 'TAX',
     kind: 'BAU',
     frequency: 'Annual',
-    deadline: 'Mandatory for Part 4AA MNE groups (Y/A 2025/26+). Voluntary e-filers get +1 mo ext. (apply ≥7 working days prior; non-loss M-code only).',
+    deadline: 'Mandatory for Part 4AA MNE groups (Y/A 2025/26+). Voluntary e-filers get +1 mo ext. (apply ≥7 working days prior; N, D & non-loss M codes — excludes M-code loss cases).',
     authority: 'Inland Revenue Department (IRD)',
     form: 'e-BIR51 / iXBRL / XML',
     documents: ['BTP / TRP credentials', 'iXBRL FS & Tax Computation', 'XML supplementary forms (IR1477 control list for semi-e-filing)'],
