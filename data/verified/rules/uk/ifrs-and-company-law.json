@@ -1,0 +1,24 @@
+[
+  {
+    "rule_id": "gb-ifrs-uk-gaap-accounts",
+    "jurisdiction_id": "gb",
+    "category": "FS_AUDIT",
+    "requirement_name": "UK-adopted IFRS / FRS 102 Statutory Accounts & iXBRL Filing",
+    "legal_summary": null,
+    "effective_from": null,
+    "source_citation_ids": [],
+    "evidence_status": "NOT_RESEARCHED",
+    "review_status": "PENDING_REVIEW"
+  },
+  {
+    "rule_id": "gb-claw-companies-house-psc",
+    "jurisdiction_id": "gb",
+    "category": "UBO",
+    "requirement_name": "Companies House Confirmation Statement (CS01) & PSC Register",
+    "legal_summary": null,
+    "effective_from": null,
+    "source_citation_ids": [],
+    "evidence_status": "NOT_RESEARCHED",
+    "review_status": "PENDING_REVIEW"
+  }
+]

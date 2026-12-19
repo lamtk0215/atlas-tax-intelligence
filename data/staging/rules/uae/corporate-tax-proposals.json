@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ae-ct-filing-deadline-v1-proposal",
+    "rule_id": "ae-ct-filing-deadline",
+    "jurisdiction_id": "ae",
+    "version_number": "1.0.0-proposal",
+    "category": "FILING",
+    "requirement_name": "Corporate Tax Return Filing Deadline",
+    "legal_summary": "All Taxable Persons must file a Tax Return (or simplified Tax Return if electing for Small Business Relief) via EmaraTax no later than 9 months from the end of the relevant Tax Period.",
+    "deadline_logic": "9 months after Tax Period end",
+    "effective_from": "2023-06-01",
+    "source_citation_ids": ["ae-cit-fta-bulletin-v5-filing"],
+    "supporting_extract": "All Taxable Persons must file a Tax Return or a simplified Tax Return (in case of Small Business Relief election) via EmaraTax, no later than nine months from the end of the relevant Tax Period.",
+    "source_url": "https://tax.gov.ae/datafolder/Files/Pdf/2026/CT_TaxB_ulletin_EN_V5.pdf",
+    "evidence_status": "PENDING_REVIEW",
+    "review_status": "PENDING_REVIEW",
+    "red_team_note": "Extracted from TIER_2_OFFICIAL FTA Bulletin V5. Cross-check against Article 53 of Federal Decree-Law No. 47 of 2022 before human approval."
+  },
+  {
+    "id": "ae-ct-record-keeping-v1-proposal",
+    "rule_id": "ae-ct-record-keeping",
+    "jurisdiction_id": "ae",
+    "version_number": "1.0.0-proposal",
+    "category": "FILING",
+    "requirement_name": "Record-Keeping Retention Period",
+    "legal_summary": "All businesses must maintain records and documents for 7 years following the end of the Tax Period to which they relate.",
+    "effective_from": "2023-06-01",
+    "source_citation_ids": ["ae-cit-fta-bulletin-v5-records"],
+    "supporting_extract": "All Businesses are required to maintain records and documents for a period of seven years following the end of the Tax Period to which they relate.",
+    "source_url": "https://tax.gov.ae/datafolder/Files/Pdf/2026/CT_TaxB_ulletin_EN_V5.pdf",
+    "evidence_status": "PENDING_REVIEW",
+    "review_status": "PENDING_REVIEW",
+    "red_team_note": "Extracted from TIER_2_OFFICIAL FTA Bulletin V5. Cross-check against Article 56 of Federal Decree-Law No. 47 of 2022 before human approval."
+  }
+]

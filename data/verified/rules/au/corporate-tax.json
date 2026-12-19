@@ -1,0 +1,20 @@
+[
+  {
+    "id": "au-ct-sap-lodgment-v1",
+    "rule_id": "au-ct-sap-lodgment",
+    "jurisdiction_id": "au",
+    "version_number": "1.0.0",
+    "category": "FILING",
+    "requirement_name": "Companies with Approved Substituted Accounting Period (SAP) — Lodgment & Payment",
+    "legal_summary": "Companies operating on an approved SAP must lodge their tax return by the 15th day of the 7th month after the end of the income year, with payment due on the 1st day of the 6th month after the end of the income year.",
+    "deadline_logic": "Lodgment: 15th day of 7th month after income year end; Payment: 1st day of 6th month after income year end",
+    "effective_from": "2024-07-01",
+    "source_citation_ids": ["au-cit-itaa-1997", "au-cit-ato-sap-due-dates"],
+    "supporting_extract": "Due date for lodgment: 15th day of 7th month after the end of the income year. Due date for payment: 1st day of 6th month after the end of the income year.",
+    "source_url": "https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/registered-agent-lodgment-program/due-dates-for-tax-returns-by-client-type/companies-and-super-funds",
+    "evidence_status": "VERIFIED",
+    "review_status": "APPROVED",
+    "approved_by": "user-product-owner",
+    "last_verified_at": "2026-12-19"
+  }
+]

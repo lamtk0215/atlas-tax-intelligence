@@ -1,0 +1,19 @@
+[
+  {
+    "id": "gb-ct-terminal-loss-claim-v1",
+    "rule_id": "gb-ct-terminal-loss-claim",
+    "jurisdiction_id": "gb",
+    "version_number": "1.0.0",
+    "category": "FILING",
+    "requirement_name": "Terminal Loss Relief Claim Time Limit",
+    "legal_summary": "Claims for Terminal Loss Relief must be made within 2 years of the end of the accounting period in which the loss was made / trading stopped.",
+    "effective_from": "2017-04-01",
+    "source_citation_ids": ["gb-cit-hmrc-terminal-loss"],
+    "supporting_extract": "Make your claim within 2 years of the end of the accounting period when you made the loss.",
+    "source_url": "https://www.gov.uk/guidance/corporation-tax-terminal-capital-and-property-income-losses",
+    "evidence_status": "VERIFIED",
+    "review_status": "APPROVED",
+    "approved_by": "user-product-owner",
+    "last_verified_at": "2026-12-19"
+  }
+]

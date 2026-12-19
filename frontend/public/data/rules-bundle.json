@@ -1,0 +1,195 @@
+{
+  "generated_at": "2026-12-19T04:27:43.445Z",
+  "count": 14,
+  "rules": [
+    {
+      "id": "au-ct-sap-lodgment-v1",
+      "rule_id": "au-ct-sap-lodgment",
+      "jurisdiction_id": "au",
+      "version_number": "1.0.0",
+      "category": "FILING",
+      "requirement_name": "Companies with Approved Substituted Accounting Period (SAP) — Lodgment & Payment",
+      "legal_summary": "Companies operating on an approved SAP must lodge their tax return by the 15th day of the 7th month after the end of the income year, with payment due on the 1st day of the 6th month after the end of the income year.",
+      "deadline_logic": "Lodgment: 15th day of 7th month after income year end; Payment: 1st day of 6th month after income year end",
+      "effective_from": "2024-07-01",
+      "source_citation_ids": [
+        "au-cit-itaa-1997",
+        "au-cit-ato-sap-due-dates"
+      ],
+      "supporting_extract": "Due date for lodgment: 15th day of 7th month after the end of the income year. Due date for payment: 1st day of 6th month after the end of the income year.",
+      "source_url": "https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/registered-agent-lodgment-program/due-dates-for-tax-returns-by-client-type/companies-and-super-funds",
+      "evidence_status": "VERIFIED",
+      "review_status": "APPROVED",
+      "approved_by": "user-product-owner",
+      "last_verified_at": "2026-12-19"
+    },
+    {
+      "rule_id": "au-ifrs-aasb-statutory-fs",
+      "jurisdiction_id": "au",
+      "category": "FS_AUDIT",
+      "requirement_name": "AASB / Statutory Financial Reporting & Audit (Corporations Act 2001)",
+      "legal_summary": null,
+      "effective_from": null,
+      "source_citation_ids": [],
+      "evidence_status": "NOT_RESEARCHED",
+      "review_status": "PENDING_REVIEW"
+    },
+    {
+      "rule_id": "au-claw-asic-annual-review",
+      "jurisdiction_id": "au",
+      "category": "CORPORATE_EVENT",
+      "requirement_name": "ASIC Annual Review, Solvency Resolution & Company Particulars",
+      "legal_summary": null,
+      "effective_from": null,
+      "source_citation_ids": [],
+      "evidence_status": "NOT_RESEARCHED",
+      "review_status": "PENDING_REVIEW"
+    },
+    {
+      "rule_id": "hk-ifrs-hkfrs-statutory-fs",
+      "jurisdiction_id": "hk",
+      "category": "FS_AUDIT",
+      "requirement_name": "HKFRS / Statutory Financial Statements & Audit Report (Cap. 622)",
+      "legal_summary": null,
+      "effective_from": null,
+      "source_citation_ids": [],
+      "evidence_status": "NOT_RESEARCHED",
+      "review_status": "PENDING_REVIEW"
+    },
+    {
+      "rule_id": "hk-claw-nar1-scr",
+      "jurisdiction_id": "hk",
+      "category": "UBO",
+      "requirement_name": "Companies Registry — Annual Return (NAR1) & Significant Controllers Register (SCR)",
+      "legal_summary": null,
+      "effective_from": null,
+      "source_citation_ids": [],
+      "evidence_status": "NOT_RESEARCHED",
+      "review_status": "PENDING_REVIEW"
+    },
+    {
+      "rule_id": "hk-pt-tax-period",
+      "jurisdiction_id": "hk",
+      "category": "TAX_PERIOD",
+      "requirement_name": "Basis Period & Year-End Change Rules",
+      "legal_summary": null,
+      "effective_from": null,
+      "source_citation_ids": [],
+      "evidence_status": "NOT_RESEARCHED",
+      "review_status": "PENDING_REVIEW"
+    },
+    {
+      "rule_id": "hk-pt-filing-deadline",
+      "jurisdiction_id": "hk",
+      "category": "FILING",
+      "requirement_name": "Profits Tax Return Filing & Block Extension",
+      "legal_summary": null,
+      "effective_from": null,
+      "source_citation_ids": [],
+      "evidence_status": "NOT_RESEARCHED",
+      "review_status": "PENDING_REVIEW"
+    },
+    {
+      "id": "ae-ct-filing-deadline-v1",
+      "rule_id": "ae-ct-filing-deadline",
+      "jurisdiction_id": "ae",
+      "version_number": "1.0.0",
+      "category": "FILING",
+      "requirement_name": "Corporate Tax Return Filing Deadline",
+      "legal_summary": "All Taxable Persons must file a Tax Return (or simplified Tax Return if electing for Small Business Relief) via EmaraTax no later than 9 months from the end of the relevant Tax Period.",
+      "deadline_logic": "9 months after Tax Period end",
+      "effective_from": "2023-06-01",
+      "source_citation_ids": [
+        "ae-cit-fta-bulletin-v5-filing"
+      ],
+      "supporting_extract": "All Taxable Persons must file a Tax Return or a simplified Tax Return (in case of Small Business Relief election) via EmaraTax, no later than nine months from the end of the relevant Tax Period.",
+      "source_url": "https://tax.gov.ae/datafolder/Files/Pdf/2026/CT_TaxB_ulletin_EN_V5.pdf",
+      "evidence_status": "VERIFIED",
+      "review_status": "APPROVED",
+      "approved_by": "user-product-owner",
+      "last_verified_at": "2026-12-19"
+    },
+    {
+      "id": "ae-ct-record-keeping-v1",
+      "rule_id": "ae-ct-record-keeping",
+      "jurisdiction_id": "ae",
+      "version_number": "1.0.0",
+      "category": "FILING",
+      "requirement_name": "Record-Keeping Retention Period",
+      "legal_summary": "All businesses must maintain records and documents for 7 years following the end of the Tax Period to which they relate.",
+      "effective_from": "2023-06-01",
+      "source_citation_ids": [
+        "ae-cit-fta-bulletin-v5-records"
+      ],
+      "supporting_extract": "All Businesses are required to maintain records and documents for a period of seven years following the end of the Tax Period to which they relate.",
+      "source_url": "https://tax.gov.ae/datafolder/Files/Pdf/2026/CT_TaxB_ulletin_EN_V5.pdf",
+      "evidence_status": "VERIFIED",
+      "review_status": "APPROVED",
+      "approved_by": "user-product-owner",
+      "last_verified_at": "2026-12-19"
+    },
+    {
+      "rule_id": "ae-ifrs-statutory-fs",
+      "jurisdiction_id": "ae",
+      "category": "FS_AUDIT",
+      "requirement_name": "IFRS / Statutory Financial Statements & Audit Requirement",
+      "legal_summary": null,
+      "effective_from": null,
+      "source_citation_ids": [],
+      "evidence_status": "NOT_RESEARCHED",
+      "review_status": "PENDING_REVIEW"
+    },
+    {
+      "rule_id": "ae-claw-registry-ubo",
+      "jurisdiction_id": "ae",
+      "category": "UBO",
+      "requirement_name": "Company Law — Commercial Registration, Annual Filings & UBO",
+      "legal_summary": null,
+      "effective_from": null,
+      "source_citation_ids": [],
+      "evidence_status": "NOT_RESEARCHED",
+      "review_status": "PENDING_REVIEW"
+    },
+    {
+      "id": "gb-ct-terminal-loss-claim-v1",
+      "rule_id": "gb-ct-terminal-loss-claim",
+      "jurisdiction_id": "gb",
+      "version_number": "1.0.0",
+      "category": "FILING",
+      "requirement_name": "Terminal Loss Relief Claim Time Limit",
+      "legal_summary": "Claims for Terminal Loss Relief must be made within 2 years of the end of the accounting period in which the loss was made / trading stopped.",
+      "effective_from": "2017-04-01",
+      "source_citation_ids": [
+        "gb-cit-hmrc-terminal-loss"
+      ],
+      "supporting_extract": "Make your claim within 2 years of the end of the accounting period when you made the loss.",
+      "source_url": "https://www.gov.uk/guidance/corporation-tax-terminal-capital-and-property-income-losses",
+      "evidence_status": "VERIFIED",
+      "review_status": "APPROVED",
+      "approved_by": "user-product-owner",
+      "last_verified_at": "2026-12-19"
+    },
+    {
+      "rule_id": "gb-ifrs-uk-gaap-accounts",
+      "jurisdiction_id": "gb",
+      "category": "FS_AUDIT",
+      "requirement_name": "UK-adopted IFRS / FRS 102 Statutory Accounts & iXBRL Filing",
+      "legal_summary": null,
+      "effective_from": null,
+      "source_citation_ids": [],
+      "evidence_status": "NOT_RESEARCHED",
+      "review_status": "PENDING_REVIEW"
+    },
+    {
+      "rule_id": "gb-claw-companies-house-psc",
+      "jurisdiction_id": "gb",
+      "category": "UBO",
+      "requirement_name": "Companies House Confirmation Statement (CS01) & PSC Register",
+      "legal_summary": null,
+      "effective_from": null,
+      "source_citation_ids": [],
+      "evidence_status": "NOT_RESEARCHED",
+      "review_status": "PENDING_REVIEW"
+    }
+  ]
+}

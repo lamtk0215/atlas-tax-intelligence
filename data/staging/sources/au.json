@@ -1,0 +1,28 @@
+{
+  "jurisdiction_id": "au",
+  "jurisdiction_name": "Australia",
+  "retrieved_at": "2026-12-19",
+  "review_status": "PENDING_REVIEW",
+  "sources": [
+    {
+      "id": "au-src-ato-companies-due-dates",
+      "publisher": "Australian Taxation Office (ATO)",
+      "title": "Companies and super funds — Due dates for tax returns by client type",
+      "source_tier": "TIER_2_OFFICIAL",
+      "source_type": "TAX_AUTHORITY_GUIDANCE",
+      "url": "https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/registered-agent-lodgment-program/due-dates-for-tax-returns-by-client-type/companies-and-super-funds",
+      "retrieved_at": "2026-12-19",
+      "evidence_status": "PENDING_REVIEW"
+    },
+    {
+      "id": "au-src-ato-income-tax-return",
+      "publisher": "Australian Taxation Office (ATO)",
+      "title": "Income tax return — Businesses and organisations",
+      "source_tier": "TIER_2_OFFICIAL",
+      "source_type": "TAX_AUTHORITY_GUIDANCE",
+      "url": "https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/reports-and-returns/income-tax-return",
+      "retrieved_at": "2026-12-19",
+      "evidence_status": "PENDING_REVIEW"
+    }
+  ]
+}

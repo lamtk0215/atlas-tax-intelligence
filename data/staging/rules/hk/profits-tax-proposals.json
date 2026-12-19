@@ -1,0 +1,18 @@
+[
+  {
+    "id": "hk-pt-ip-concession-v1-proposal",
+    "rule_id": "hk-pt-ip-concession",
+    "jurisdiction_id": "hk",
+    "version_number": "1.0.0-proposal",
+    "category": "TAX_REGIME",
+    "requirement_name": "Eligible Intellectual Property Income Concessionary Rate",
+    "legal_summary": "A concessionary tax rate of 5% applies to the concessionary portion of assessable profits from eligible intellectual property income derived in a year of assessment beginning on or after 1 April 2023.",
+    "effective_from": "2023-04-01",
+    "source_citation_ids": ["hk-cit-ird-bus-pft"],
+    "supporting_extract": "A tax rate at 5% will be applied to: concessionary portion of assessable profits from eligible intellectual property income derived from the eligible intellectual property in a year of assessment beginning on or after 1 April 2023;",
+    "source_url": "https://www.ird.gov.hk/eng/tax/bus_pft.htm",
+    "evidence_status": "PENDING_REVIEW",
+    "review_status": "PENDING_REVIEW",
+    "red_team_note": "Extracted from TIER_2_OFFICIAL IRD guidance. elegislation.gov.hk Cap. 112 Tier 1 statutory link still required before final verification."
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "rule_id": "ae-ifrs-statutory-fs",
+    "jurisdiction_id": "ae",
+    "category": "FS_AUDIT",
+    "requirement_name": "IFRS / Statutory Financial Statements & Audit Requirement",
+    "legal_summary": null,
+    "effective_from": null,
+    "source_citation_ids": [],
+    "evidence_status": "NOT_RESEARCHED",
+    "review_status": "PENDING_REVIEW"
+  },
+  {
+    "rule_id": "ae-claw-registry-ubo",
+    "jurisdiction_id": "ae",
+    "category": "UBO",
+    "requirement_name": "Company Law — Commercial Registration, Annual Filings & UBO",
+    "legal_summary": null,
+    "effective_from": null,
+    "source_citation_ids": [],
+    "evidence_status": "NOT_RESEARCHED",
+    "review_status": "PENDING_REVIEW"
+  }
+]

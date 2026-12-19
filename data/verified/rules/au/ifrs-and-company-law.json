@@ -1,0 +1,24 @@
+[
+  {
+    "rule_id": "au-ifrs-aasb-statutory-fs",
+    "jurisdiction_id": "au",
+    "category": "FS_AUDIT",
+    "requirement_name": "AASB / Statutory Financial Reporting & Audit (Corporations Act 2001)",
+    "legal_summary": null,
+    "effective_from": null,
+    "source_citation_ids": [],
+    "evidence_status": "NOT_RESEARCHED",
+    "review_status": "PENDING_REVIEW"
+  },
+  {
+    "rule_id": "au-claw-asic-annual-review",
+    "jurisdiction_id": "au",
+    "category": "CORPORATE_EVENT",
+    "requirement_name": "ASIC Annual Review, Solvency Resolution & Company Particulars",
+    "legal_summary": null,
+    "effective_from": null,
+    "source_citation_ids": [],
+    "evidence_status": "NOT_RESEARCHED",
+    "review_status": "PENDING_REVIEW"
+  }
+]

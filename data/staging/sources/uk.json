@@ -1,0 +1,28 @@
+{
+  "jurisdiction_id": "gb",
+  "jurisdiction_name": "United Kingdom",
+  "retrieved_at": "2026-12-19",
+  "review_status": "PENDING_REVIEW",
+  "sources": [
+    {
+      "id": "gb-src-cta-2009",
+      "publisher": "UK Legislation (legislation.gov.uk)",
+      "title": "Corporation Tax Act 2009",
+      "source_tier": "TIER_1_PRIMARY",
+      "source_type": "LEGISLATION",
+      "url": "https://www.legislation.gov.uk/ukpga/2009/4/part/3/chapter/15",
+      "retrieved_at": "2026-12-19",
+      "evidence_status": "PENDING_REVIEW"
+    },
+    {
+      "id": "gb-src-hmrc-ct600-guide",
+      "publisher": "HM Revenue & Customs (GOV.UK)",
+      "title": "Completing your Company Tax Return (CT600)",
+      "source_tier": "TIER_2_OFFICIAL",
+      "source_type": "TAX_AUTHORITY_GUIDANCE",
+      "url": "https://www.gov.uk/guidance/the-company-tax-return-guide",
+      "retrieved_at": "2026-12-19",
+      "evidence_status": "PENDING_REVIEW"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "jurisdiction_id": "ae",
+  "jurisdiction_name": "United Arab Emirates",
+  "retrieved_at": "2026-12-19",
+  "review_status": "PENDING_REVIEW",
+  "sources": [
+    {
+      "id": "ae-src-fdl-47-2022",
+      "publisher": "Federal Tax Authority (FTA) / UAE Ministry of Finance",
+      "title": "Federal Decree-Law No. 47 of 2022 on the Taxation of Corporations and Businesses",
+      "source_tier": "TIER_1_PRIMARY",
+      "source_type": "LEGISLATION",
+      "url": "https://tax.gov.ae/Datafolder/Files/Legislation/Federal%20Decree-Law%20No.%2047%20of%202022%20on%20the%20Taxation%20of%20Corporations%20and%20Businesses%20-%20EN%20-%20FINAL.pdf",
+      "retrieved_at": "2026-12-19",
+      "evidence_status": "PENDING_REVIEW"
+    },
+    {
+      "id": "ae-src-fta-ct-legislation",
+      "publisher": "Federal Tax Authority (FTA)",
+      "title": "Corporate Tax Legislation Portal (Decisions & Ministerial Decisions)",
+      "source_tier": "TIER_2_OFFICIAL",
+      "source_type": "TAX_AUTHORITY_GUIDANCE",
+      "url": "https://tax.gov.ae/en/legislation/corporate.tax.aspx",
+      "retrieved_at": "2026-12-19",
+      "evidence_status": "PENDING_REVIEW"
+    },
+    {
+      "id": "ae-src-fta-ct-bulletin-v5",
+      "publisher": "Federal Tax Authority (FTA)",
+      "title": "Basic Tax Information Bulletin: Small Business (CT_TaxB_ulletin_EN_V5.pdf)",
+      "source_tier": "TIER_2_OFFICIAL",
+      "source_type": "TAX_AUTHORITY_GUIDANCE",
+      "url": "https://tax.gov.ae/datafolder/Files/Pdf/2026/CT_TaxB_ulletin_EN_V5.pdf",
+      "retrieved_at": "2026-12-19",
+      "evidence_status": "PENDING_REVIEW"
+    }
+  ]
+}

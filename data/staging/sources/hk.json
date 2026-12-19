@@ -1,0 +1,28 @@
+{
+  "jurisdiction_id": "hk",
+  "jurisdiction_name": "Hong Kong SAR",
+  "retrieved_at": "2026-12-19",
+  "review_status": "PENDING_REVIEW",
+  "sources": [
+    {
+      "id": "hk-src-ird-profits-tax",
+      "publisher": "Inland Revenue Department (IRD)",
+      "title": "Profits Tax — Official Guide & Scope",
+      "source_tier": "TIER_2_OFFICIAL",
+      "source_type": "TAX_AUTHORITY_GUIDANCE",
+      "url": "https://www.ird.gov.hk/eng/tax/bus_pft.htm",
+      "retrieved_at": "2026-12-19",
+      "evidence_status": "PENDING_REVIEW"
+    },
+    {
+      "id": "hk-src-ird-territorial-source",
+      "publisher": "Inland Revenue Department (IRD)",
+      "title": "A Simple Guide on The Territorial Source Principle of Taxation",
+      "source_tier": "TIER_2_OFFICIAL",
+      "source_type": "TAX_AUTHORITY_GUIDANCE",
+      "url": "https://www.ird.gov.hk/eng/paf/bus_pft_tsp.htm",
+      "retrieved_at": "2026-12-19",
+      "evidence_status": "PENDING_REVIEW"
+    }
+  ]
+}
