@@ -22,12 +22,16 @@ import {
 } from 'lucide-react';
 import { COUNTRY_PROFILES } from '../../data/countryIntelligence';
 import { MASTER_AGENT_ROSTER } from '../../data/hkComplianceModel';
+import { SearchableCombobox } from '../common/SearchableCombobox';
 import {
   AGENT0_PURPOSES,
   FYE_MONTH_PRESETS,
   HK_TAX_YEAR_META,
+  classifyHkClient,
+  parseClientPrompt,
   type Agent0Answers,
   type Agent0ChecklistItem,
+  type Agent0DateMode,
   type Agent0DerivedOutput,
   type Agent0EntityType,
   type Agent0Profile,
@@ -35,6 +39,7 @@ import {
   type Agent0Session,
   type FyeCode,
   type NavId,
+  type ParsedIntakePreview,
 } from '../../data/agent0Engine';
 
 interface Props {
@@ -64,6 +69,17 @@ const ENTITY_OPTIONS: { value: Agent0EntityType; label: string }[] = [
   { value: 'public', label: 'Public Company' },
   { value: 'guarantee', label: 'Company Limited by Guarantee' },
   { value: 'dormant', label: 'Dormant Company (Cap. 622 s. 5)' },
+  { value: 'partnership', label: 'Partnership (BIR52 · 7.5% / 15%)' },
+  { value: 'branch', label: 'Branch / Non-HK Company (Part 16 · BIR51)' },
+  { value: 'sole-proprietorship', label: 'Sole Proprietorship (BIR60 · 7.5% / 15%)' },
+];
+
+const EXAMPLE_PROMPTS: string[] = [
+  'My HK company year end is 31 March 2026 — when is my Profits Tax Return due?',
+  '新公司 2025 年 6 月成立，第一次報稅要幾時？',
+  'We want to stop operating and close our dormant HK company.',
+  'Change financial year end from 31 March to 31 December for a group.',
+  'Compare HK, UAE, Australia and UK corporate tax deadlines.',
 ];
 
 const CORPORATE_CHANGE_OPTIONS: {
@@ -153,10 +169,112 @@ export const Agent0View: React.FC<Props> = ({
 }) => {
   const [activeStep, setActiveStep] = useState<StepNum>(session.purposeId ? 3 : 1);
   const [rosterOpen, setRosterOpen] = useState(false);
+  const [promptInput, setPromptInput] = useState('');
+  const [parsedPreview, setParsedPreview] = useState<ParsedIntakePreview | null>(null);
+  const [showAdvancedOverride, setShowAdvancedOverride] = useState(false);
 
   const { profile, purposeId, answers, checkedIds } = session;
   const isHk = profile.jurisdictionId === 'hk';
   const yrMeta = HK_TAX_YEAR_META[profile.taxYear] ?? HK_TAX_YEAR_META['2025/26'];
+  const dateMode: Agent0DateMode = profile.dateMode ?? 'fye';
+
+  const jurisdictionOptions = useMemo(
+    () =>
+      COUNTRY_PROFILES.map((c) => ({
+        id: c.id,
+        label: c.name,
+        prefix: c.flag,
+        searchText: `${c.name} ${c.id}`,
+      })),
+    []
+  );
+
+  const hkClassification = useMemo(() => {
+    if (!isHk) return null;
+    const fyeDate = dateMode === 'fye' ? (profile.fyeDate ?? '') : undefined;
+    const incorporationDate = dateMode === 'incorporation' ? (profile.incorporationDate ?? '') : undefined;
+    const cessationDate = dateMode === 'cessation' ? (profile.cessationDate ?? '') : undefined;
+    if (!fyeDate && !incorporationDate && !cessationDate) return null;
+    return classifyHkClient({
+      fyeDate: fyeDate || undefined,
+      incorporationDate: incorporationDate || undefined,
+      cessationDate: cessationDate || undefined,
+      hasTaxRep: profile.hasTaxRep,
+      expectedProfitOrLoss: answers.expectedProfitOrLoss,
+      inLiquidation: answers.inLiquidation === 'yes',
+      isFirstPtr: answers.isFirstPtr === 'yes' || dateMode === 'incorporation',
+    });
+  }, [
+    isHk,
+    dateMode,
+    profile.fyeDate,
+    profile.incorporationDate,
+    profile.cessationDate,
+    profile.hasTaxRep,
+    answers.expectedProfitOrLoss,
+    answers.inLiquidation,
+    answers.isFirstPtr,
+  ]);
+
+  const handleAnalyzePrompt = (overrideText?: string) => {
+    const text = (overrideText ?? promptInput).trim();
+    if (!text) return;
+    if (overrideText !== undefined) setPromptInput(overrideText);
+    setParsedPreview(parseClientPrompt(text));
+  };
+
+  const handleConfirmPreview = () => {
+    if (!parsedPreview) return;
+    const cls = parsedPreview.classification;
+    const profilePatch: Partial<Agent0Profile> = {
+      jurisdictionId: parsedPreview.jurisdictionId,
+      dateMode: parsedPreview.dateMode,
+    };
+    if (parsedPreview.entityType) {
+      profilePatch.entityType = parsedPreview.entityType;
+    }
+    if (parsedPreview.detectedDate) {
+      if (parsedPreview.dateMode === 'incorporation') {
+        profilePatch.incorporationDate = parsedPreview.detectedDate;
+      } else if (parsedPreview.dateMode === 'cessation') {
+        profilePatch.cessationDate = parsedPreview.detectedDate;
+      } else {
+        profilePatch.fyeDate = parsedPreview.detectedDate;
+      }
+    }
+    if (cls) {
+      profilePatch.fyeCode = cls.fyeCode;
+      profilePatch.fyeMonthPreset = cls.fyeMonthPreset;
+      profilePatch.taxYear = cls.taxYear;
+    }
+    onUpdateProfile(profilePatch);
+    onSelectPurpose(parsedPreview.purposeId);
+    onUpdateAnswers(parsedPreview.extractedFlags);
+    setActiveStep(3);
+  };
+
+  const handleDateChange = (mode: Agent0DateMode, value: string) => {
+    const patch: Partial<Agent0Profile> = { dateMode: mode };
+    if (mode === 'fye') patch.fyeDate = value;
+    if (mode === 'incorporation') patch.incorporationDate = value;
+    if (mode === 'cessation') patch.cessationDate = value;
+
+    const cls = classifyHkClient({
+      fyeDate: mode === 'fye' ? value : undefined,
+      incorporationDate: mode === 'incorporation' ? value : undefined,
+      cessationDate: mode === 'cessation' ? value : undefined,
+      hasTaxRep: profile.hasTaxRep,
+      expectedProfitOrLoss: answers.expectedProfitOrLoss,
+      inLiquidation: answers.inLiquidation === 'yes',
+      isFirstPtr: answers.isFirstPtr === 'yes' || mode === 'incorporation',
+    });
+    if (cls) {
+      patch.fyeCode = cls.fyeCode;
+      patch.fyeMonthPreset = cls.fyeMonthPreset;
+      patch.taxYear = cls.taxYear;
+    }
+    onUpdateProfile(patch);
+  };
 
   const completedCount = useMemo(
     () => output.checklist.filter((item) => checkedIds[item.id]).length,
@@ -271,7 +389,7 @@ export const Agent0View: React.FC<Props> = ({
             </div>
             <div>
               <h1 className="text-sm font-semibold uppercase tracking-wider text-white flex items-center gap-2">
-                Agent 0 — Master Orchestrator
+                Agent 0
                 {output.highlights.active && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 text-[10px] font-medium normal-case tracking-normal text-indigo-200">
                     <Sparkles className="w-2.5 h-2.5" /> Live &amp; Highlighted
@@ -279,7 +397,7 @@ export const Agent0View: React.FC<Props> = ({
                 )}
               </h1>
               <p className="text-xs text-slate-300 mt-0.5">
-                Answer a few guided questions. Atlas will generate a verified checklist and automatically highlight matching answers across all tabs.
+                Describe your situation in plain English or Chinese, or use the guided form below. Atlas matches you to verified tax rules and highlights answers across all tabs.
               </p>
             </div>
           </div>
@@ -288,12 +406,159 @@ export const Agent0View: React.FC<Props> = ({
             type="button"
             onClick={() => {
               onReset();
+              setPromptInput('');
+              setParsedPreview(null);
               setActiveStep(1);
             }}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-700 bg-slate-900/80 text-xs text-slate-200 hover:bg-slate-800 hover:text-white transition"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset / Start Over
           </button>
+        </div>
+
+        {/* Freestyle Question Box (EN / ZH) */}
+        <div className="rounded-md border border-indigo-500/30 bg-slate-950/60 p-3 space-y-2.5">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <textarea
+              id="agent0-freestyle-input"
+              rows={2}
+              value={promptInput}
+              onChange={(e) => setPromptInput(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                  e.preventDefault();
+                  handleAnalyzePrompt();
+                }
+              }}
+              placeholder="Ask in plain English or Chinese — e.g. My HK company year end is 31 March 2026, when is my Profits Tax Return due?"
+              className="flex-1 resize-none rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-400"
+            />
+            <button
+              type="button"
+              onClick={() => handleAnalyzePrompt()}
+              disabled={!promptInput.trim()}
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Analyze
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mr-1">
+              Try:
+            </span>
+            {EXAMPLE_PROMPTS.map((example) => (
+              <button
+                key={example}
+                type="button"
+                onClick={() => handleAnalyzePrompt(example)}
+                className="px-2 py-1 rounded-full border border-slate-700 bg-slate-900 text-[10px] text-slate-300 hover:border-indigo-400/60 hover:text-indigo-200 transition text-left"
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+
+          {parsedPreview && (
+            <div className="rounded-md border border-indigo-400/45 bg-indigo-500/10 p-3 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-semibold text-indigo-100">
+                  We understood your situation as:
+                </div>
+                <span className="text-[10px] text-slate-400">
+                  Deterministic rule-based match (no AI fabrication)
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-[11px]">
+                <span className="px-2 py-0.5 rounded border border-indigo-400/40 bg-slate-900/70 text-slate-100">
+                  Jurisdiction: {COUNTRY_PROFILES.find((c) => c.id === parsedPreview.jurisdictionId)?.name ?? parsedPreview.jurisdictionId.toUpperCase()}
+                </span>
+                <span className="px-2 py-0.5 rounded border border-indigo-400/40 bg-slate-900/70 text-slate-100">
+                  Goal: {AGENT0_PURPOSES.find((p) => p.id === parsedPreview.purposeId)?.shortTitle ?? parsedPreview.purposeId}
+                </span>
+                {parsedPreview.entityType && (
+                  <span className="px-2 py-0.5 rounded border border-indigo-400/40 bg-slate-900/70 text-slate-100">
+                    Entity: {ENTITY_OPTIONS.find((e) => e.value === parsedPreview.entityType)?.label ?? parsedPreview.entityType}
+                  </span>
+                )}
+                {parsedPreview.detectedDate && (
+                  <span className="px-2 py-0.5 rounded border border-sky-400/40 bg-slate-900/70 text-sky-200">
+                    {parsedPreview.dateMode === 'incorporation'
+                      ? 'Incorporated'
+                      : parsedPreview.dateMode === 'cessation'
+                        ? 'Cessation'
+                        : 'FYE'}
+                    : {parsedPreview.detectedDate}
+                  </span>
+                )}
+                {parsedPreview.classification && (
+                  <span className="px-2 py-0.5 rounded border border-emerald-400/40 bg-slate-900/70 text-emerald-200">
+                    Y/A {parsedPreview.classification.taxYear} · {parsedPreview.classification.fyeCode} Code
+                  </span>
+                )}
+              </div>
+
+              {parsedPreview.missingQuestions.length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  {parsedPreview.missingQuestions.map((q) => (
+                    <div key={q.id} className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="text-slate-300">{q.label}</span>
+                      {q.options.map((opt) => (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() => {
+                            const { hasTaxRep, ...ansPatch } = opt.apply;
+                            if (typeof hasTaxRep === 'boolean') {
+                              onUpdateProfile({ hasTaxRep });
+                            }
+                            if (Object.keys(ansPatch).length > 0) {
+                              onUpdateAnswers(ansPatch);
+                              setParsedPreview((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      extractedFlags: { ...prev.extractedFlags, ...ansPatch },
+                                    }
+                                  : null
+                              );
+                            }
+                          }}
+                          className="px-2 py-0.5 rounded border border-slate-600 bg-slate-900 text-[10px] text-slate-200 hover:border-indigo-400 hover:text-indigo-200 transition"
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {parsedPreview.caveat && (
+                <div className="text-[11px] rounded border border-amber-400/40 bg-amber-500/10 px-2.5 py-1.5 text-amber-200">
+                  {parsedPreview.caveat}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleConfirmPreview}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition"
+                >
+                  Confirm &amp; Show My Deadlines &amp; Checklist
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveStep(1)}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800 transition"
+                >
+                  Adjust details manually
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Clickable 3-Step Progress Bar */}
@@ -349,73 +614,31 @@ export const Agent0View: React.FC<Props> = ({
         <section className="lg:col-span-3 space-y-4">
           {/* Step 1: Company Profile */}
           <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
                 Step 1 · Company Profile
               </h2>
               {isHk && (
                 <span className="px-2 py-0.5 rounded border border-indigo-400/35 bg-indigo-500/15 font-mono text-[10px] text-indigo-200 tabular-nums">
-                  {profile.fyeCode} Code · {profile.taxYear} · {hkReadoutDeadline}
+                  {profile.fyeCode} Code · Y/A {profile.taxYear} · {hkReadoutDeadline}
                 </span>
               )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              {/* Jurisdiction */}
+              {/* Jurisdiction (Searchable Type-to-Select Combobox) */}
               <div className="space-y-1">
                 <label htmlFor="agent0-jurisdiction" className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">
-                  Jurisdiction
+                  Jurisdiction (type e.g. H for Hong Kong)
                 </label>
-                <select
+                <SearchableCombobox
                   id="agent0-jurisdiction"
+                  options={jurisdictionOptions}
                   value={profile.jurisdictionId}
-                  onChange={(e) => onUpdateProfile({ jurisdictionId: e.target.value })}
-                  className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
-                >
-                  {COUNTRY_PROFILES.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.flag} {c.name} ({c.id})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Financial Year End (HK presets) */}
-              {isHk && (
-                <div className="space-y-1">
-                  <label htmlFor="agent0-fye" className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">
-                    Financial Year End (FYE)
-                  </label>
-                  <select
-                    id="agent0-fye"
-                    value={profile.fyeMonthPreset}
-                    onChange={(e) => handleFyePresetChange(e.target.value)}
-                    className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
-                  >
-                    {FYE_MONTH_PRESETS.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.label} → {p.fyeCode} Code
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              {/* Tax Year */}
-              <div className="space-y-1">
-                <label htmlFor="agent0-tax-year" className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">
-                  Year of Assessment / Tax Year
-                </label>
-                <select
-                  id="agent0-tax-year"
-                  value={profile.taxYear}
-                  onChange={(e) => onUpdateProfile({ taxYear: e.target.value })}
-                  className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
-                >
-                  <option value="2025/26">{HK_TAX_YEAR_META['2025/26'].label}</option>
-                  <option value="2024/25">{HK_TAX_YEAR_META['2024/25'].label}</option>
-                  <option value="2026/27">{HK_TAX_YEAR_META['2026/27'].label}</option>
-                </select>
+                  onChange={(id) => onUpdateProfile({ jurisdictionId: id })}
+                  placeholder="Type H for Hong Kong..."
+                  ariaLabel="Jurisdiction"
+                />
               </div>
 
               {/* Entity Type */}
@@ -436,6 +659,126 @@ export const Agent0View: React.FC<Props> = ({
                   ))}
                 </select>
               </div>
+
+              {/* Financial Year End / Incorporation / Cessation Date (HK) */}
+              {isHk && (
+                <div className="space-y-1.5 sm:col-span-2 rounded-md border border-slate-800 bg-slate-950/50 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">
+                      Financial Year End (Accounting Period) — enter a plain date
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1">
+                      {(
+                        [
+                          { id: 'fye', label: 'FYE Date' },
+                          { id: 'incorporation', label: 'New company' },
+                          { id: 'cessation', label: 'Stopping' },
+                        ] as { id: Agent0DateMode; label: string }[]
+                      ).map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => onUpdateProfile({ dateMode: m.id })}
+                          className={`px-2 py-0.5 rounded text-[10px] font-medium border transition ${
+                            dateMode === m.id
+                              ? 'border-indigo-400/70 bg-indigo-500/20 text-indigo-100'
+                              : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div className="space-y-1">
+                      <label htmlFor="agent0-plain-date" className="text-[10px] text-slate-400">
+                        {dateMode === 'incorporation'
+                          ? 'Date of Incorporation'
+                          : dateMode === 'cessation'
+                            ? 'Date of Cessation'
+                            : 'Financial Year End Date'}
+                      </label>
+                      <input
+                        id="agent0-plain-date"
+                        type="date"
+                        value={
+                          dateMode === 'incorporation'
+                            ? (profile.incorporationDate ?? '')
+                            : dateMode === 'cessation'
+                              ? (profile.cessationDate ?? '')
+                              : (profile.fyeDate ?? '')
+                        }
+                        onChange={(e) => handleDateChange(dateMode, e.target.value)}
+                        className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
+                      />
+                    </div>
+
+                    {/* Auto-Derived Tax Year / Y/A & IRD Block Code */}
+                    <div className="space-y-1">
+                      <div className="text-[10px] text-slate-400">
+                        Auto-derived Tax Year (Y/A) &amp; IRD Block Code
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                        <span className="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/15 text-[11px] font-semibold text-emerald-200">
+                          Y/A {hkClassification?.taxYear ?? profile.taxYear}
+                        </span>
+                        <span className="px-2 py-1 rounded border border-indigo-400/40 bg-indigo-500/15 text-[11px] font-semibold text-indigo-200">
+                          {hkClassification?.fyeCode ?? profile.fyeCode} Code
+                        </span>
+                        {hkClassification?.taxYearEnd && (
+                          <span className="text-[10px] text-slate-400">
+                            Tax Year End: {hkClassification.taxYearEnd}
+                          </span>
+                        )}
+                      </div>
+                      {hkClassification && (
+                        <p className="text-[10px] text-slate-400 leading-relaxed">
+                          {hkClassification.explanation}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Subtle Manual Override Toggle */}
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowAdvancedOverride((v) => !v)}
+                      className="text-[10px] text-slate-400 hover:text-indigo-300 underline"
+                    >
+                      {showAdvancedOverride ? 'Hide manual override' : 'Advanced: override FYE preset or Tax Year manually'}
+                    </button>
+                    {showAdvancedOverride && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                        <select
+                          id="agent0-fye"
+                          value={profile.fyeMonthPreset}
+                          onChange={(e) => handleFyePresetChange(e.target.value)}
+                          className="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-indigo-400"
+                        >
+                          {FYE_MONTH_PRESETS.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.label} ({p.fyeCode} Code)
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          id="agent0-tax-year"
+                          value={profile.taxYear}
+                          onChange={(e) => onUpdateProfile({ taxYear: e.target.value })}
+                          className="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-indigo-400"
+                        >
+                          <option value="2025/26">Y/A 2025/26 (Verified)</option>
+                          <option value="2024/25">Y/A 2024/25 (Verified)</option>
+                          <option value="2026/27">Y/A 2026/27 (Circular pending)</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Tax Representative (HK) */}
               {isHk && (

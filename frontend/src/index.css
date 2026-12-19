@@ -1,1 +1,168 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --atlas-bg: #f8fafc;
+  --atlas-surface: #ffffff;
+  --atlas-surface-muted: #f1f5f9;
+  --atlas-border: #cbd5e1;
+  --atlas-text: #0f172a;
+  --atlas-text-muted: #475569;
+  color-scheme: light;
+}
+
+.dark {
+  --atlas-bg: #020617;
+  --atlas-surface: #0f172a;
+  --atlas-surface-muted: #1e293b;
+  --atlas-border: #1e293b;
+  --atlas-text: #f1f5f9;
+  --atlas-text-muted: #94a3b8;
+  color-scheme: dark;
+}
+
+html.light body {
+  background-color: var(--atlas-bg);
+  color: var(--atlas-text);
+}
+
+/*
+ * Light-theme contrast overrides for existing views that use dark slate utility classes.
+ * Scoped strictly to html.light so dark mode remains completely untouched.
+ */
+html.light .bg-slate-950,
+html.light .bg-slate-950\/90,
+html.light .bg-slate-950\/80,
+html.light .bg-slate-950\/70,
+html.light .bg-slate-950\/60,
+html.light .bg-slate-950\/50,
+html.light .bg-slate-950\/40 {
+  background-color: #f8fafc !important;
+}
+
+html.light .bg-slate-900,
+html.light .bg-slate-900\/95,
+html.light .bg-slate-900\/90,
+html.light .bg-slate-900\/80,
+html.light .bg-slate-900\/70,
+html.light .bg-slate-900\/60,
+html.light .bg-slate-900\/50,
+html.light .bg-slate-900\/40 {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-slate-800,
+html.light .bg-slate-800\/80,
+html.light .bg-slate-800\/70,
+html.light .bg-slate-800\/60,
+html.light .bg-slate-800\/50,
+html.light .bg-slate-800\/40 {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .bg-slate-700,
+html.light .bg-slate-700\/50 {
+  background-color: #e2e8f0 !important;
+}
+
+html.light .hover\:bg-slate-800:hover,
+html.light .hover\:bg-slate-800\/70:hover,
+html.light .hover\:bg-slate-800\/60:hover,
+html.light .hover\:bg-slate-700:hover {
+  background-color: #e2e8f0 !important;
+}
+
+html.light .hover\:bg-slate-900:hover,
+html.light .hover\:bg-slate-900\/60:hover {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-800\/70,
+html.light .border-slate-800\/60 {
+  border-color: #e2e8f0 !important;
+}
+
+html.light .border-slate-700,
+html.light .border-slate-700\/80,
+html.light .border-slate-700\/60 {
+  border-color: #cbd5e1 !important;
+}
+
+html.light .text-white {
+  color: #0f172a !important;
+}
+
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400 {
+  color: #475569 !important;
+}
+
+html.light .text-slate-500 {
+  color: #64748b !important;
+}
+
+/* Keep strong contrast for indigo / sky / emerald / amber / rose tinted badges & cards on light bg */
+html.light .text-indigo-100,
+html.light .text-indigo-200,
+html.light .text-indigo-300 {
+  color: #3730a3 !important;
+}
+
+html.light .text-sky-100,
+html.light .text-sky-200,
+html.light .text-sky-300 {
+  color: #075985 !important;
+}
+
+html.light .text-emerald-200,
+html.light .text-emerald-300 {
+  color: #065f46 !important;
+}
+
+html.light .text-amber-100,
+html.light .text-amber-200,
+html.light .text-amber-300 {
+  color: #92400e !important;
+}
+
+html.light .text-rose-200,
+html.light .text-rose-300 {
+  color: #9f1239 !important;
+}
+
+html.light .from-indigo-950\/60,
+html.light .from-indigo-950\/50,
+html.light .from-indigo-950\/40 {
+  --tw-gradient-from: #eef2ff !important;
+}
+
+html.light .via-slate-900,
+html.light .to-slate-900,
+html.light .to-slate-950 {
+  --tw-gradient-to: #f8fafc !important;
+}
+
+/* Ensure solid accent buttons keep readable white text */
+html.light .bg-indigo-600.text-white,
+html.light .bg-indigo-500.text-white,
+html.light .bg-sky-600.text-white,
+html.light .bg-emerald-600.text-white,
+html.light .bg-rose-600.text-white {
+  color: #ffffff !important;
+}
+
+/* Mobile backdrop scrim stays dim even in light mode */
+html.light .fixed.inset-0.bg-slate-950\/75 {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+}
+

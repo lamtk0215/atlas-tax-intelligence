@@ -19,7 +19,10 @@ export type Agent0EntityType =
   | 'private-limited'
   | 'public'
   | 'guarantee'
-  | 'dormant';
+  | 'dormant'
+  | 'partnership'
+  | 'branch'
+  | 'sole-proprietorship';
 
 export type Agent0PurposeId =
   | 'hk-ptr-filing'
@@ -29,6 +32,8 @@ export type Agent0PurposeId =
   | 'corporate-change'
   | 'global-compare';
 
+export type Agent0DateMode = 'fye' | 'incorporation' | 'cessation';
+
 export interface Agent0Profile {
   jurisdictionId: string;
   fyeMonthPreset: string;
@@ -36,6 +41,10 @@ export interface Agent0Profile {
   taxYear: string;
   entityType: Agent0EntityType;
   hasTaxRep: boolean;
+  dateMode?: Agent0DateMode;
+  fyeDate?: string;
+  incorporationDate?: string;
+  cessationDate?: string;
 }
 
 export interface Agent0Answers {
@@ -568,6 +577,19 @@ export function deriveAgent0Output(session: Agent0Session): Agent0DerivedOutput 
   const caveats: string[] = [];
   if (yr.isPending) {
     caveats.push(yr.circularNote);
+  }
+  if (profile.entityType === 'partnership') {
+    caveats.push(
+      'Partnership: files Profits Tax Return BIR52 (not BIR51); unincorporated two-tiered rate 7.5% / 15%. Corporate NAR1 and s. 228A items do not apply.'
+    );
+  } else if (profile.entityType === 'branch') {
+    caveats.push(
+      'Branch (Registered Non-HK Company, Cap. 622 Part 16): files BIR51 under Block Extension; Branch BRC fee is 1-yr HK$230 / 3-yr HK$658. File annual return NN3 instead of NAR1.'
+    );
+  } else if (profile.entityType === 'sole-proprietorship') {
+    caveats.push(
+      'Sole Proprietorship: reports business profits on Individual Tax Return BIR60 (Part 5); unincorporated two-tiered rate 7.5% / 15%. Corporate NAR1 and statutory audit items do not apply.'
+    );
   }
 
   // =========================================================================
@@ -1229,3 +1251,346 @@ export function deriveAgent0Output(session: Agent0Session): Agent0DerivedOutput 
     badgeCounts: computeBadgeCounts(highlights),
   };
 }
+
+export interface HkTaxClassification {
+  fyeCode: FyeCode;
+  fyeMonthPreset: string;
+  taxYear: string;
+  taxYearEnd: string;
+  ruleBasis: 'fye-date' | 'incorporation-date' | 'cessation-date';
+  isFirstPtrEstimate: boolean;
+  estimatedFirstPtrIssue?: string;
+  blockExtEligible: boolean;
+  eFilingBonusEligible: boolean;
+  isPendingCircular: boolean;
+  explanation: string;
+  notes: string[];
+}
+
+export function fyeDateToPreset(dateStr: string): string {
+  const d = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return 'mar-31';
+  const month = d.getMonth() + 1;
+  const day = d.getDate();
+  if (month === 3 && day === 31) return 'mar-31';
+  if (month <= 3) return 'jan-mar';
+  if (month === 12 && day === 31) return 'dec-31';
+  if (month === 12) return 'dec-other';
+  return 'apr-nov';
+}
+
+export function classifyHkClient(input: {
+  fyeDate?: string;
+  incorporationDate?: string;
+  cessationDate?: string;
+  hasTaxRep: boolean;
+  expectedProfitOrLoss?: 'profit' | 'loss' | 'unsure';
+  inLiquidation?: boolean;
+  isFirstPtr?: boolean;
+}): HkTaxClassification | null {
+  const refDateStr = input.cessationDate || input.fyeDate || input.incorporationDate;
+  if (!refDateStr) return null;
+
+  const d = new Date(`${refDateStr}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return null;
+
+  const year = d.getFullYear();
+  const month = d.getMonth() + 1; // 1..12
+  const yaStartYear = month >= 4 ? year : year - 1;
+  const yaEndYear = yaStartYear + 1;
+  const taxYear = `${yaStartYear}/${String(yaEndYear).slice(-2)}`;
+  const taxYearEnd = `${yaEndYear}-03-31`;
+
+  const fyeCode: FyeCode = month === 12 ? 'D' : month <= 3 ? 'M' : 'N';
+  const fyeMonthPreset = fyeDateToPreset(refDateStr);
+  const isPendingCircular = HK_TAX_YEAR_META[taxYear]?.isPending ?? yaStartYear >= 2026;
+
+  const notes: string[] = [];
+  let ruleBasis: HkTaxClassification['ruleBasis'] = 'fye-date';
+  let isFirstPtrEstimate = Boolean(input.isFirstPtr);
+  let estimatedFirstPtrIssue: string | undefined;
+
+  if (input.cessationDate) {
+    ruleBasis = 'cessation-date';
+    notes.push('Notify BRO of cessation via Form IRC 3113 within 1 month (Cap. 310 s. 8(2)).');
+  } else if (!input.fyeDate && input.incorporationDate) {
+    ruleBasis = 'incorporation-date';
+    isFirstPtrEstimate = true;
+    const est = new Date(d);
+    est.setMonth(est.getMonth() + 18);
+    estimatedFirstPtrIssue = est.toISOString().slice(0, 10);
+    notes.push('First BIR51 is typically issued ~18 months after incorporation with a 3-month filing window (max first ARP 18 mos, Cap. 622 s. 371(5)).');
+  }
+
+  const isLoss = input.expectedProfitOrLoss === 'loss';
+  const blockExtEligible =
+    input.hasTaxRep && !input.inLiquidation && !isFirstPtrEstimate && fyeCode !== 'N';
+  const eFilingBonusEligible =
+    input.hasTaxRep && !input.inLiquidation && !isFirstPtrEstimate && !(fyeCode === 'M' && isLoss);
+
+  if (input.inLiquidation) {
+    notes.push('Block Extension Scheme withdrawn on liquidation (bel26e.pdf para 25).');
+  } else if (fyeCode === 'M' && isLoss) {
+    notes.push('+1 mo voluntary e-filing extension excluded for M-code loss cases (bel26e.pdf para 7, 18–20).');
+  } else if (!input.hasTaxRep) {
+    notes.push('Block Extension Scheme & +1 mo e-filing bonus require a tax representative.');
+  }
+
+  if (isPendingCircular) {
+    notes.push('2026/27 circular pending · Ref: Y/A 2025/26 (bel26e.pdf).');
+  }
+
+  const codeRangeLabel =
+    fyeCode === 'M' ? '1 Jan – 31 Mar' : fyeCode === 'D' ? '1 Dec – 31 Dec' : '1 Apr – 30 Nov';
+  const explanation =
+    ruleBasis === 'incorporation-date'
+      ? `Based on incorporation date ${refDateStr}, first PTR is estimated around ${estimatedFirstPtrIssue ?? '18 months post-incorporation'} (no Block Extension on first PTR).`
+      : `${refDateStr} falls in ${codeRangeLabel} → Y/A ${taxYear} (Tax Year End: ${taxYearEnd}) · IRD ${fyeCode} Code.`;
+
+  return {
+    fyeCode,
+    fyeMonthPreset,
+    taxYear,
+    taxYearEnd,
+    ruleBasis,
+    isFirstPtrEstimate,
+    estimatedFirstPtrIssue,
+    blockExtEligible,
+    eFilingBonusEligible,
+    isPendingCircular,
+    explanation,
+    notes,
+  };
+}
+
+export interface ParsedIntakePreview {
+  rawInput: string;
+  jurisdictionId: string;
+  purposeId: Agent0PurposeId;
+  entityType?: Agent0EntityType;
+  eventType: 'ongoing' | 'new-incorporation' | 'cessation' | 'liquidation' | 'change-fye' | 'compare';
+  dateMode: Agent0DateMode;
+  detectedDate?: string;
+  detectedDateLabel?: string;
+  classification: HkTaxClassification | null;
+  extractedFlags: {
+    isFirstPtr?: 'yes' | 'no';
+    expectedProfitOrLoss?: 'profit' | 'loss' | 'unsure';
+    wantsEFiling?: 'yes' | 'no' | 'mandatory-mne';
+    hasEmployees?: 'yes' | 'no';
+    isMne750m?: 'yes' | 'no';
+    inLiquidation?: 'yes' | 'no';
+  };
+  missingQuestions: {
+    id: string;
+    label: string;
+    options: { label: string; apply: Partial<Agent0Answers> & { hasTaxRep?: boolean } }[];
+  }[];
+  caveat?: string;
+}
+
+const MONTH_NAME_MAP: Record<string, number> = {
+  jan: 1, january: 1,
+  feb: 2, february: 2,
+  mar: 3, march: 3,
+  apr: 4, april: 4,
+  may: 5,
+  jun: 6, june: 6,
+  jul: 7, july: 7,
+  aug: 8, august: 8,
+  sep: 9, sept: 9, september: 9,
+  oct: 10, october: 10,
+  nov: 11, november: 11,
+  dec: 12, december: 12,
+};
+
+function extractDateFromPrompt(text: string): { date: string; label: string } | null {
+  // ISO: YYYY-MM-DD
+  const isoMatch = text.match(/\b(20\d{2})-(0?[1-9]|1[0-2])-(0?[1-9]|[12]\d|3[01])\b/);
+  if (isoMatch) {
+    const y = isoMatch[1];
+    const m = isoMatch[2].padStart(2, '0');
+    const d = isoMatch[3].padStart(2, '0');
+    return { date: `${y}-${m}-${d}`, label: `${y}-${m}-${d}` };
+  }
+
+  // Chinese: 2025年6月 or 2025年6月15日 or 12月31日
+  const zhFull = text.match(/(20\d{2})\s*年\s*(\d{1,2})\s*月(?:\s*(\d{1,2})\s*[日號])?/);
+  if (zhFull) {
+    const y = zhFull[1];
+    const m = zhFull[2].padStart(2, '0');
+    const d = (zhFull[3] ?? '01').padStart(2, '0');
+    return { date: `${y}-${m}-${d}`, label: zhFull[0].trim() };
+  }
+  const zhMonthDay = text.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日號]/);
+  if (zhMonthDay) {
+    const mNum = Number(zhMonthDay[1]);
+    const y = mNum <= 3 ? 2026 : 2025;
+    const m = String(mNum).padStart(2, '0');
+    const d = zhMonthDay[2].padStart(2, '0');
+    return { date: `${y}-${m}-${d}`, label: zhMonthDay[0].trim() };
+  }
+
+  // English: 31 March 2026 / 31 Mar / May 2025
+  const enDayMonth = text.match(
+    /\b(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(20\d{2}))?\b/i
+  );
+  if (enDayMonth) {
+    const d = enDayMonth[1].padStart(2, '0');
+    const mNum = MONTH_NAME_MAP[enDayMonth[2].toLowerCase()];
+    const y = enDayMonth[3] ? Number(enDayMonth[3]) : mNum <= 3 ? 2026 : 2025;
+    return {
+      date: `${y}-${String(mNum).padStart(2, '0')}-${d}`,
+      label: enDayMonth[0].trim(),
+    };
+  }
+
+  const enMonthYear = text.match(
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(20\d{2})\b/i
+  );
+  if (enMonthYear) {
+    const mNum = MONTH_NAME_MAP[enMonthYear[1].toLowerCase()];
+    const y = Number(enMonthYear[2]);
+    return {
+      date: `${y}-${String(mNum).padStart(2, '0')}-01`,
+      label: enMonthYear[0].trim(),
+    };
+  }
+
+  return null;
+}
+
+export function parseClientPrompt(input: string): ParsedIntakePreview {
+  const raw = input.trim();
+  const lower = raw.toLowerCase();
+
+  // Jurisdiction detection
+  let jurisdictionId = 'hk';
+  if (/(uae|dubai|abu dhabi|emirates|阿聯酋|迪拜|杜拜|\bae\b)/i.test(raw)) {
+    jurisdictionId = 'ae';
+  } else if (/(australia|sydney|melbourne|澳洲|澳大利亞|\bau\b)/i.test(raw)) {
+    jurisdictionId = 'au';
+  } else if (/(united kingdom|\buk\b|britain|london|英國|\bgb\b)/i.test(raw)) {
+    jurisdictionId = 'gb';
+  } else if (/(hong kong|\bhk\b|香港)/i.test(raw)) {
+    jurisdictionId = 'hk';
+  }
+
+  // Purpose & eventType detection
+  let purposeId: Agent0PurposeId = 'hk-ptr-filing';
+  let eventType: ParsedIntakePreview['eventType'] = 'ongoing';
+  let dateMode: Agent0DateMode = 'fye';
+
+  if (/(compare|comparison|versus|\bvs\b|比較|對比)/i.test(raw) || ((lower.includes('hk') || lower.includes('香港')) && /(uae|au|uk|australia|英國|澳洲|阿聯酋)/i.test(raw))) {
+    purposeId = 'global-compare';
+    eventType = 'compare';
+  } else if (/(change.*(?:fye|year\s*end)|改年結|更改年結|轉年結)/i.test(raw)) {
+    purposeId = 'change-fye';
+    eventType = 'change-fye';
+  } else if (/(deregister|de-register|dormant|close.*company|stop operating|停業|不營運|撤銷註冊|休眠|註銷)/i.test(raw)) {
+    purposeId = 'deregister-dormant';
+    eventType = 'cessation';
+    dateMode = 'cessation';
+  } else if (/(liquidat|wind(?:ing)?\s*up|insolven|s\.?\s*228a|清盤|破產)/i.test(raw)) {
+    purposeId = 'liquidation';
+    eventType = 'liquidation';
+    dateMode = 'cessation';
+  } else if (/(change.*(director|address|name|shareholder)|rename|relocat|轉董事|改名|改地址)/i.test(raw)) {
+    purposeId = 'corporate-change';
+    eventType = 'ongoing';
+  }
+
+  // Entity type hint
+  let entityType: Agent0EntityType | undefined;
+  if (/(partnership|合夥|合伙)/i.test(raw)) {
+    entityType = 'partnership';
+  } else if (/(sole\s*proprietor|獨資)/i.test(raw)) {
+    entityType = 'sole-proprietorship';
+  } else if (/(branch|non-hk company|part 16|分行|非香港公司)/i.test(raw)) {
+    entityType = 'branch';
+  } else if (/(dormant|休眠|不營運)/i.test(raw)) {
+    entityType = 'dormant';
+  } else if (/(guarantee|擔保)/i.test(raw)) {
+    entityType = 'guarantee';
+  }
+
+  // New incorporation detection
+  const isNewCorp = /(new company|incorporat|first (?:ptr|return|tax)|新公司|成立|第一次報稅|首次報稅)/i.test(raw);
+  if (isNewCorp && purposeId === 'hk-ptr-filing') {
+    eventType = 'new-incorporation';
+    dateMode = 'incorporation';
+  }
+
+  // Flags
+  const extractedFlags: ParsedIntakePreview['extractedFlags'] = {};
+  if (isNewCorp) extractedFlags.isFirstPtr = 'yes';
+  if (/(loss|虧損|蝕錢|蝕本)/i.test(raw)) extractedFlags.expectedProfitOrLoss = 'loss';
+  else if (/(profit|賺錢|盈利|有利潤)/i.test(raw)) extractedFlags.expectedProfitOrLoss = 'profit';
+  if (/(e-?fil|電子報稅|網上報稅)/i.test(raw)) extractedFlags.wantsEFiling = 'yes';
+  if (/(staff|employee|mpf|員工|強積金)/i.test(raw)) extractedFlags.hasEmployees = 'yes';
+  if (/(750m|beps|pillar\s*two|hkmtt|globe)/i.test(raw)) extractedFlags.isMne750m = 'yes';
+  if (purposeId === 'liquidation') extractedFlags.inLiquidation = 'yes';
+
+  const dateInfo = extractDateFromPrompt(raw);
+  const classification =
+    jurisdictionId === 'hk' && dateInfo
+      ? classifyHkClient({
+          fyeDate: dateMode === 'fye' ? dateInfo.date : undefined,
+          incorporationDate: dateMode === 'incorporation' ? dateInfo.date : undefined,
+          cessationDate: dateMode === 'cessation' ? dateInfo.date : undefined,
+          hasTaxRep: true,
+          expectedProfitOrLoss: extractedFlags.expectedProfitOrLoss,
+          inLiquidation: extractedFlags.inLiquidation === 'yes',
+          isFirstPtr: extractedFlags.isFirstPtr === 'yes',
+        })
+      : null;
+
+  const missingQuestions: ParsedIntakePreview['missingQuestions'] = [];
+  if (jurisdictionId === 'hk' && purposeId === 'hk-ptr-filing') {
+    missingQuestions.push({
+      id: 'tax-rep',
+      label: 'Do you have a Tax Representative appointed?',
+      options: [
+        { label: 'Yes (Block Ext. eligible)', apply: { hasTaxRep: true } },
+        { label: 'No (self-filing)', apply: { hasTaxRep: false } },
+      ],
+    });
+    if (!extractedFlags.expectedProfitOrLoss && !isNewCorp) {
+      missingQuestions.push({
+        id: 'profit-loss',
+        label: 'Expecting a profit or tax loss?',
+        options: [
+          { label: 'Profit', apply: { expectedProfitOrLoss: 'profit' } },
+          { label: 'Tax Loss', apply: { expectedProfitOrLoss: 'loss' } },
+        ],
+      });
+    }
+  }
+
+  let caveat: string | undefined;
+  if (entityType === 'partnership') {
+    caveat = 'Partnership uses Form BIR52 (two-tiered 7.5% / 15%); corporate NAR1 / s. 228A rules do not apply.';
+  } else if (entityType === 'sole-proprietorship') {
+    caveat = 'Sole Proprietorship reports on BIR60 Part 5 (two-tiered 7.5% / 15%); corporate NAR1 / audit rules do not apply.';
+  } else if (entityType === 'branch') {
+    caveat = 'Branch (Registered Non-HK Company, Cap. 622 Part 16) uses BIR51 + NN3 annual return (not NAR1).';
+  } else if (jurisdictionId !== 'hk') {
+    caveat = 'Rule-based match routed to verified multi-jurisdiction profile. Confirm exact dates against local tax authority notices.';
+  }
+
+  return {
+    rawInput: raw,
+    jurisdictionId,
+    purposeId,
+    entityType,
+    eventType,
+    dateMode,
+    detectedDate: dateInfo?.date,
+    detectedDateLabel: dateInfo?.label,
+    classification,
+    extractedFlags,
+    missingQuestions,
+    caveat,
+  };
+}
+

@@ -5,11 +5,13 @@ import {
   Columns3,
   GitBranch,
   Menu,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Sun,
   X,
 } from 'lucide-react';
 import { COUNTRY_PROFILES } from './data/countryIntelligence';
@@ -33,6 +35,19 @@ import { SourcesGovernanceView } from './components/governance/SourcesGovernance
 
 const SIDEBAR_STORAGE_KEY = 'atlas.sidebarCollapsed';
 const CHECKED_STORAGE_KEY = 'atlas.agent0.checkedIds';
+const THEME_STORAGE_KEY = 'atlas.theme';
+
+type ThemeMode = 'light' | 'dark';
+
+const loadStoredTheme = (): ThemeMode => {
+  try {
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw === 'dark' || raw === 'light') return raw;
+    return 'light';
+  } catch {
+    return 'light';
+  }
+};
 
 const NAV_ITEMS: {
   id: NavId;
@@ -43,7 +58,7 @@ const NAV_ITEMS: {
   {
     id: 'agent0',
     label: 'Agent 0',
-    subtitle: 'Master Orchestrator',
+    subtitle: 'Guided tax intake',
     icon: Bot,
   },
   {
@@ -121,6 +136,7 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() =>
     loadStoredBoolean(SIDEBAR_STORAGE_KEY, false)
   );
+  const [theme, setTheme] = useState<ThemeMode>(() => loadStoredTheme());
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
 
   const [agent0Session, setAgent0Session] = useState<Agent0Session>(() => ({
@@ -132,6 +148,18 @@ export default function App() {
     tab: Exclude<NavId, 'agent0'>;
     id: string;
   } | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    root.classList.toggle('light', theme === 'light');
+    root.setAttribute('data-theme', theme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
 
   useEffect(() => {
     try {
@@ -529,6 +557,27 @@ export default function App() {
                 <option value="2024/25">2024/25</option>
               </select>
             </div>
+
+            {/* Light / Dark Theme Toggle */}
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+              aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+              title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-800 transition"
+            >
+              {theme === 'light' ? (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-indigo-600" />
+                  <span className="hidden sm:inline">Dark</span>
+                </>
+              ) : (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-amber-300" />
+                  <span className="hidden sm:inline">Light</span>
+                </>
+              )}
+            </button>
           </div>
         </header>
 
