@@ -4,6 +4,7 @@ import {
   CalendarClock,
   Columns3,
   GitBranch,
+  Layers,
   Menu,
   Moon,
   PanelLeftClose,
@@ -32,6 +33,7 @@ import {
 import { GlobalComparisonView } from './components/country/GlobalComparisonView';
 import { MasterComplianceDashboard } from './components/dashboard/MasterComplianceDashboard';
 import { SourcesGovernanceView } from './components/governance/SourcesGovernanceView';
+import { ClientRoadmapView } from './components/roadmap/ClientRoadmapView';
 
 const SIDEBAR_STORAGE_KEY = 'atlas.sidebarCollapsed';
 const CHECKED_STORAGE_KEY = 'atlas.agent0.checkedIds';
@@ -62,9 +64,15 @@ const NAV_ITEMS: {
     icon: Bot,
   },
   {
+    id: 'roadmap',
+    label: 'My Roadmap',
+    subtitle: 'Personalized timeline',
+    icon: Layers,
+  },
+  {
     id: 'deadlines',
     label: 'Normal Deadlines (BAU)',
-    subtitle: 'Recurring filings & payments',
+    subtitle: 'Complete reference database',
     icon: CalendarClock,
   },
   {
@@ -594,6 +602,12 @@ export default function App() {
               onReset={handleResetAgent0}
               onJumpToTab={handleJumpToTab}
             />
+          ) : activeNav === 'roadmap' ? (
+            <ClientRoadmapView
+              session={agent0Session}
+              onNavigate={(tab) => setActiveNav(tab)}
+              onToggleCheck={handleToggleAgent0Check}
+            />
           ) : activeNav === 'deadlines' ? (
             <CountryIntelligenceView
               country={selectedCountry}
@@ -605,6 +619,7 @@ export default function App() {
               agent0Highlights={agent0Output.highlights}
               focusRowId={focusTarget?.tab === 'deadlines' ? focusTarget.id : undefined}
               onReturnToAgent0={() => setActiveNav('agent0')}
+              onOpenRoadmap={() => setActiveNav('roadmap')}
               onResetAgent0={handleResetAgent0}
             />
           ) : activeNav === 'events' ? (

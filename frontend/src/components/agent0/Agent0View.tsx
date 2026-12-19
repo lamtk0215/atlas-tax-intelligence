@@ -402,18 +402,27 @@ export const Agent0View: React.FC<Props> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              onReset();
-              setPromptInput('');
-              setParsedPreview(null);
-              setActiveStep(1);
-            }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-700 bg-slate-900/80 text-xs text-slate-200 hover:bg-slate-800 hover:text-white transition"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Reset / Start Over
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onJumpToTab('roadmap')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600 text-xs font-medium text-white hover:bg-indigo-500 transition cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" /> View My Roadmap
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onReset();
+                setPromptInput('');
+                setParsedPreview(null);
+                setActiveStep(1);
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-700 bg-slate-900/80 text-xs text-slate-200 hover:bg-slate-800 hover:text-white transition cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Reset / Start Over
+            </button>
+          </div>
         </div>
 
         {/* Freestyle Question Box (EN / ZH) */}

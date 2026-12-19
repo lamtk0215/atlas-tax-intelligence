@@ -12,7 +12,7 @@ import {
   type CorporateEvent,
 } from './hkComplianceModel';
 
-export type NavId = 'agent0' | 'deadlines' | 'events' | 'comparison' | 'governance';
+export type NavId = 'agent0' | 'roadmap' | 'deadlines' | 'events' | 'comparison' | 'governance';
 export type FyeCode = 'M' | 'D' | 'N';
 
 export type Agent0EntityType =
@@ -342,9 +342,10 @@ const computeBadgeCounts = (
   h: Agent0Highlights
 ): Record<Exclude<NavId, 'agent0'>, number> => {
   if (!h.active) {
-    return { deadlines: 0, events: 0, comparison: 0, governance: 0 };
+    return { roadmap: 0, deadlines: 0, events: 0, comparison: 0, governance: 0 };
   }
   return {
+    roadmap: 0,
     deadlines: h.calendarRowIds.length + h.specialRuleTitles.length,
     events: h.eventIds.length,
     comparison: h.comparisonRowKeys.length,

@@ -124,6 +124,7 @@ html.light .text-sky-300 {
   color: #075985 !important;
 }
 
+html.light .text-emerald-100,
 html.light .text-emerald-200,
 html.light .text-emerald-300 {
   color: #065f46 !important;
@@ -147,9 +148,16 @@ html.light .from-indigo-950\/40 {
 }
 
 html.light .via-slate-900,
+html.light .via-slate-900\/90,
+html.light .via-slate-900\/80 {
+  --tw-gradient-via: #f8fafc !important;
+}
+
 html.light .to-slate-900,
+html.light .to-slate-900\/90,
+html.light .to-slate-900\/80,
 html.light .to-slate-950 {
-  --tw-gradient-to: #f8fafc !important;
+  --tw-gradient-to: #f1f5f9 !important;
 }
 
 /* Ensure solid accent buttons keep readable white text */

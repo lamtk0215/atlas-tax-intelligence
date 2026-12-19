@@ -37,6 +37,7 @@ interface Props {
   agent0Highlights?: Agent0Highlights;
   focusRowId?: string;
   onReturnToAgent0?: () => void;
+  onOpenRoadmap?: () => void;
   onResetAgent0?: () => void;
 }
 
@@ -147,6 +148,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
   agent0Highlights,
   focusRowId,
   onReturnToAgent0,
+  onOpenRoadmap,
   onResetAgent0,
 }) => {
   const [domainFilter, setDomainFilter] = useState<DomainFilter>('ALL');
@@ -322,6 +324,23 @@ export const CountryIntelligenceView: React.FC<Props> = ({
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 px-3.5 py-2.5 text-xs">
+        <div className="text-slate-700 dark:text-slate-300">
+          <strong className="text-slate-900 dark:text-slate-100">Complete Reference Database:</strong>{' '}
+          Showing all statutory M / D / N code deadlines and citations for audit completeness.
+        </div>
+        {onOpenRoadmap && (
+          <button
+            type="button"
+            onClick={onOpenRoadmap}
+            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 transition-colors cursor-pointer shrink-0"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Open My Personalized Roadmap
+          </button>
+        )}
+      </div>
+
       {isAgent0Active && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-indigo-400/40 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-100">
           <div className="flex items-center gap-2 min-w-0">
