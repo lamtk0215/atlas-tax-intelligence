@@ -280,6 +280,10 @@ html.light .to-slate-950 {
 }
 
 /* Ensure solid accent buttons keep readable white text */
+html.light .bg-blue-950.text-white,
+html.light .bg-blue-900.text-white,
+html.light .bg-blue-800.text-white,
+html.light .bg-blue-700.text-white,
 html.light .bg-blue-600.text-white,
 html.light .bg-blue-500.text-white,
 html.light .bg-sky-600.text-white,
