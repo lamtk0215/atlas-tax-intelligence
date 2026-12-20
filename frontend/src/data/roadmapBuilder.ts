@@ -8,6 +8,31 @@ import {
 export type RoadmapCategory = 'IRD' | 'CR' | 'MPFA' | 'Corporate' | 'Internal';
 export type RoadmapConfidence = 'confirmed' | 'estimated' | 'pending_input';
 
+export type ComplianceGroup =
+  | 'Statutory Reporting'
+  | 'Company Registry'
+  | 'Tax'
+  | 'Employment & MPF'
+  | 'Internal Close';
+
+export interface AuditAfterTaxAlert {
+  hasConflict: boolean;
+  auditDueDate: string;
+  taxReturnDueDate: string;
+  daysGap: number;
+  title: string;
+  message: string;
+  recommendations: string[];
+}
+
+export interface ReadinessItem {
+  id: string;
+  label: string;
+  required: boolean;
+  completed: boolean;
+  detail: string;
+}
+
 export interface RoadmapMilestone {
   id: string;
   /** Exact ISO date (YYYY-MM-DD) when calculable from user input / official table, else null */
@@ -20,6 +45,7 @@ export interface RoadmapMilestone {
   month: number;
   monthLabel: string;
   category: RoadmapCategory;
+  complianceGroup: ComplianceGroup;
   title: string;
   actionRequired: string;
   filingOrForm: string;
@@ -27,6 +53,8 @@ export interface RoadmapMilestone {
   sourceName: string;
   sourceUrl: string;
   confidence: RoadmapConfidence;
+  documentsRequired?: string[];
+  penaltyNote?: string;
   notes?: string;
 }
 
@@ -34,9 +62,12 @@ export interface ComplianceRoadmapResult {
   hasClientDate: boolean;
   dateMode: 'incorporation' | 'fye' | 'cessation' | 'none';
   anchorDateIso: string | null;
+  derivedFromPreset: boolean;
   classification: HkTaxClassification | null;
   milestones: RoadmapMilestone[];
   years: number[];
+  auditAfterTaxAlert: AuditAfterTaxAlert | null;
+  readinessChecklist: ReadinessItem[];
 }
 
 const MONTH_NAMES = [
@@ -120,11 +151,22 @@ function parseReadableDateToIso(label?: string): string | null {
   return `${year}-${String(monIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+function categoryToGroup(category: RoadmapCategory): ComplianceGroup {
+  if (category === 'CR') return 'Company Registry';
+  if (category === 'IRD') return 'Tax';
+  if (category === 'MPFA') return 'Employment & MPF';
+  if (category === 'Corporate') return 'Statutory Reporting';
+  return 'Internal Close';
+}
+
 function makeMilestone(
-  partial: Omit<RoadmapMilestone, 'monthLabel'>,
+  partial: Omit<RoadmapMilestone, 'monthLabel' | 'complianceGroup'> & {
+    complianceGroup?: ComplianceGroup;
+  },
 ): RoadmapMilestone {
   return {
     ...partial,
+    complianceGroup: partial.complianceGroup ?? categoryToGroup(partial.category),
     monthLabel: MONTH_NAMES[Math.max(0, Math.min(11, partial.month - 1))],
   };
 }
@@ -144,31 +186,96 @@ export function buildComplianceRoadmap(
   const { profile, answers } = session;
   const dateMode = profile.dateMode ?? (profile.incorporationDate ? 'incorporation' : profile.fyeDate ? 'fye' : 'none');
   const incorpDate = parseIsoDate(profile.incorporationDate);
-  const fyeDate = parseIsoDate(profile.fyeDate);
+  let fyeDate = parseIsoDate(profile.fyeDate);
   const cessationDate = parseIsoDate(profile.cessationDate);
+
+  let derivedFromPreset = false;
+  if (!fyeDate && !incorpDate && !cessationDate && profile.jurisdictionId === 'hk') {
+    const startYear = Number(profile.taxYear?.split('/')[0]) || 2025;
+    if (profile.fyeCode === 'D') {
+      fyeDate = parseIsoDate(`${startYear}-12-31`);
+      derivedFromPreset = true;
+    } else if (profile.fyeCode === 'M') {
+      fyeDate = parseIsoDate(`${startYear + 1}-03-31`);
+      derivedFromPreset = true;
+    } else {
+      fyeDate = parseIsoDate(`${startYear}-06-30`);
+      derivedFromPreset = true;
+    }
+  }
+
+  const readinessChecklist: ReadinessItem[] = [
+    {
+      id: 'jurisdiction',
+      label: 'Jurisdiction selected',
+      required: true,
+      completed: Boolean(profile.jurisdictionId),
+      detail: 'Determines statutory reporting, company registry, and tax rules.',
+    },
+    {
+      id: 'fye-date',
+      label: 'Financial Year-End Date (or Incorporation/Cessation Date)',
+      required: true,
+      completed: Boolean(parseIsoDate(profile.fyeDate) || parseIsoDate(profile.incorporationDate) || parseIsoDate(profile.cessationDate)),
+      detail: derivedFromPreset
+        ? 'Using preset FYE estimate. Enter your exact Year-End Date in Background Info for precision.'
+        : 'Critical anchor for tax filing code, statutory audit due date, and annual filings.',
+    },
+    {
+      id: 'entity-type',
+      label: 'Entity / Company Type',
+      required: true,
+      completed: Boolean(profile.entityType),
+      detail: 'Controls audit deadline (9m private vs 6m non-private) and NAR1 exemption.',
+    },
+    {
+      id: 'tax-rep',
+      label: 'Tax Representative status',
+      required: false,
+      completed: profile.hasTaxRep !== undefined,
+      detail: 'Needed to confirm Block Extension eligibility vs standard 1-month due date.',
+    },
+    {
+      id: 'employees',
+      label: 'Employees / Payroll status',
+      required: false,
+      completed: answers.hasEmployees !== undefined,
+      detail: "Includes Employer's Return (BIR56A/IR56B) and monthly MPF reminders.",
+    },
+    {
+      id: 'profit-loss',
+      label: 'Expected Profit or Loss (for M Code)',
+      required: false,
+      completed: answers.expectedProfitOrLoss !== undefined,
+      detail: 'Determines M Code filing date (Aug vs Nov vs Jan for loss cases).',
+    },
+  ];
 
   const anchorDate =
     dateMode === 'incorporation'
-      ? incorpDate
+      ? incorpDate ?? fyeDate
       : dateMode === 'fye'
-        ? fyeDate
+        ? fyeDate ?? incorpDate
         : dateMode === 'cessation'
-          ? cessationDate
-          : incorpDate ?? fyeDate ?? cessationDate;
+          ? cessationDate ?? fyeDate
+          : fyeDate ?? incorpDate ?? cessationDate;
 
   if (!anchorDate || profile.jurisdictionId !== 'hk') {
     return {
       hasClientDate: false,
       dateMode: anchorDate ? dateMode : 'none',
       anchorDateIso: anchorDate ? toIso(anchorDate) : null,
+      derivedFromPreset: false,
       classification: null,
       milestones: [],
       years: [],
+      auditAfterTaxAlert: null,
+      readinessChecklist,
     };
   }
 
   const classification = classifyHkClient({
-    fyeDate: profile.fyeDate,
+    fyeDate: fyeDate ? toIso(fyeDate) : profile.fyeDate,
     incorporationDate: profile.incorporationDate,
     cessationDate: profile.cessationDate,
     hasTaxRep: profile.hasTaxRep,
@@ -491,12 +598,42 @@ export function buildComplianceRoadmap(
 
   const years = Array.from(new Set(milestones.map((m) => m.year))).sort((a, b) => a - b);
 
+  // Detect Audit Report due AFTER Tax Return conflict
+  const auditMilestone = milestones.find((m) => m.id === 'statutory-audit');
+  const taxMilestone = milestones.find((m) => m.id.startsWith('bir51-'));
+  let auditAfterTaxAlert: AuditAfterTaxAlert | null = null;
+  if (auditMilestone?.dateIso && taxMilestone?.dateIso && !isDormant) {
+    const auditDt = parseIsoDate(auditMilestone.dateIso);
+    const taxDt = parseIsoDate(taxMilestone.dateIso);
+    if (auditDt && taxDt && auditDt.getTime() > taxDt.getTime()) {
+      const daysGap = Math.round(
+        (auditDt.getTime() - taxDt.getTime()) / (1000 * 60 * 60 * 24),
+      );
+      auditAfterTaxAlert = {
+        hasConflict: true,
+        auditDueDate: auditMilestone.dateIso,
+        taxReturnDueDate: taxMilestone.dateIso,
+        daysGap,
+        title: 'Sequencing Alert: Statutory Audit Due After Tax Return',
+        message: `Your statutory audit report is due on ${auditMilestone.dateIso}, which is ${daysGap} day${daysGap === 1 ? '' : 's'} AFTER your Profits Tax Return (${taxMilestone.dateIso}). Because IRD requires audited financial statements to accompany Form BIR51, waiting until the Companies Ordinance audit deadline will cause a late tax filing.`,
+        recommendations: [
+          `Set an internal audit sign-off target at least 2–3 weeks before ${taxMilestone.dateIso}.`,
+          'Confirm Block Extension eligibility and whether +1 month voluntary e-filing extension applies.',
+          'If audited accounts cannot be finalized in time, discuss an extension request or estimated filing strategy with your tax representative before the due date.',
+        ],
+      };
+    }
+  }
+
   return {
     hasClientDate: true,
     dateMode: dateMode === 'none' ? 'fye' : dateMode,
     anchorDateIso: toIso(anchorDate),
+    derivedFromPreset,
     classification,
     milestones,
     years,
+    auditAfterTaxAlert,
+    readinessChecklist,
   };
 }

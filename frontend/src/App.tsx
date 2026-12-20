@@ -59,20 +59,20 @@ const NAV_ITEMS: {
 }[] = [
   {
     id: 'agent0',
-    label: 'Agent 0',
-    subtitle: 'Guided tax intake',
+    label: 'Background Info',
+    subtitle: 'Company profile & intake',
     icon: Bot,
   },
   {
     id: 'roadmap',
-    label: 'My Roadmap',
-    subtitle: 'Personalized timeline',
+    label: 'Compliance Roadmap',
+    subtitle: 'Full timeline & alerts',
     icon: Layers,
   },
   {
     id: 'deadlines',
-    label: 'Normal Deadlines (BAU)',
-    subtitle: 'Complete reference database',
+    label: 'Knowledge Base',
+    subtitle: 'All YE tables & references',
     icon: CalendarClock,
   },
   {

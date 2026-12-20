@@ -398,15 +398,15 @@ export const Agent0View: React.FC<Props> = ({
             </div>
             <div>
               <h1 className="text-sm font-semibold uppercase tracking-wider text-white flex items-center gap-2">
-                Agent 0
+                Background Info
                 {output.highlights.active && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 text-[10px] font-medium normal-case tracking-normal text-indigo-200">
-                    <Sparkles className="w-2.5 h-2.5" /> Live &amp; Highlighted
+                    <Sparkles className="w-2.5 h-2.5" /> Tailored to Your Profile
                   </span>
                 )}
               </h1>
               <p className="text-xs text-slate-300 mt-0.5">
-                Describe your situation in plain English or Chinese, or use the guided form below. Atlas matches you to verified tax rules and highlights answers across all tabs.
+                Enter your company&apos;s key background details—starting with Jurisdiction and Year-End Date—to identify ALL compliance obligations across Statutory Reporting, Company Registry, and Tax. Full reference tables for other year-ends are kept in the Knowledge Base tab.
               </p>
             </div>
           </div>
@@ -417,7 +417,7 @@ export const Agent0View: React.FC<Props> = ({
               onClick={() => onJumpToTab('roadmap')}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600 text-xs font-medium text-white hover:bg-indigo-500 transition cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5" /> View My Roadmap
+              <Sparkles className="w-3.5 h-3.5" /> View Compliance Roadmap
             </button>
             <button
               type="button"
@@ -1229,7 +1229,7 @@ export const Agent0View: React.FC<Props> = ({
           {/* Cross-Tab Jump Cards */}
           <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-2.5">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-white">
-              Where Agent 0 Highlighted Your Answers
+              Where Your Background Info Applies
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
               {jumpCards.map((card) => {

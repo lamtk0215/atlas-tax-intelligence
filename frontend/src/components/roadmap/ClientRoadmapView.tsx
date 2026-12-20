@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   Calendar,
   CheckCircle2,
@@ -118,23 +119,55 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
 
   if (!roadmap.hasClientDate) {
     return (
-      <section className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center space-y-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800">
-          <Calendar className="w-6 h-6 text-indigo-700 dark:text-indigo-300" />
-        </div>
-        <div className="space-y-1.5 max-w-lg mx-auto">
+      <section className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-5">
+        <div className="text-center space-y-2 max-w-lg mx-auto">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800">
+            <Calendar className="w-6 h-6 text-indigo-700 dark:text-indigo-300" />
+          </div>
           <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
             Your Personalized Compliance Roadmap
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Missing required date input: please complete{' '}
+            Provide the minimum required company details in{' '}
             <span className="font-semibold text-slate-900 dark:text-slate-100">
-              Agent 0 → Step 1 (Incorporation Date, Financial Year End Date, or Cessation Date)
+              Background Info
             </span>{' '}
-            to generate your interactive Year → Month → Exact Date timeline showing only the filings
-            that apply to your entity.
+            to generate your full Statutory Reporting, Company Registry, and Tax timeline.
           </p>
         </div>
+
+        <div className="max-w-xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
+          {roadmap.readinessChecklist.map((item) => (
+            <div
+              key={item.id}
+              className={`rounded-md border p-3 text-xs flex items-start gap-2.5 ${
+                item.completed
+                  ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-800/70 dark:bg-emerald-950/30'
+                  : item.required
+                    ? 'border-amber-200 bg-amber-50/70 dark:border-amber-800/70 dark:bg-amber-950/30'
+                    : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/40'
+              }`}
+            >
+              {item.completed ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+              ) : (
+                <Circle className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
+              )}
+              <div>
+                <div className="font-medium text-slate-900 dark:text-slate-100">
+                  {item.label}{' '}
+                  <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">
+                    ({item.required ? 'Required' : 'Optional'})
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                  {item.detail}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
           <button
             type="button"
@@ -142,14 +175,14 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
             className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 transition-colors cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
-            Set Up Client Profile in Agent 0
+            Complete Background Info
           </button>
           <button
             type="button"
             onClick={() => onNavigate('deadlines')}
             className="inline-flex items-center gap-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >
-            Browse Full Reference Database
+            Browse Knowledge Base
           </button>
         </div>
       </section>
@@ -159,15 +192,45 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
   const { profile } = session;
   const fyeCode = roadmap.classification?.fyeCode ?? profile.fyeCode;
 
+  const pillarCounts = {
+    'Statutory Reporting': roadmap.milestones.filter((m) => m.complianceGroup === 'Statutory Reporting').length,
+    'Company Registry': roadmap.milestones.filter((m) => m.complianceGroup === 'Company Registry').length,
+    Tax: roadmap.milestones.filter((m) => m.complianceGroup === 'Tax').length,
+    'Employment & MPF': roadmap.milestones.filter((m) => m.complianceGroup === 'Employment & MPF').length,
+  };
+
   return (
     <div className="space-y-4">
+      {/* Audit Due After Tax Return Alert */}
+      {roadmap.auditAfterTaxAlert && (
+        <section
+          role="alert"
+          className="rounded-lg border border-rose-300 dark:border-rose-700/80 bg-rose-50 dark:bg-rose-950/50 p-4 flex items-start gap-3"
+        >
+          <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+          <div className="space-y-1.5 text-sm">
+            <h3 className="font-semibold text-rose-900 dark:text-rose-100">
+              {roadmap.auditAfterTaxAlert.title}
+            </h3>
+            <p className="text-rose-800 dark:text-rose-200 text-xs leading-relaxed">
+              {roadmap.auditAfterTaxAlert.message}
+            </p>
+            <ul className="list-disc list-inside text-xs text-rose-800 dark:text-rose-200 space-y-0.5 pt-0.5">
+              {roadmap.auditAfterTaxAlert.recommendations.map((rec, i) => (
+                <li key={i}>{rec}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       {/* Client Profile Summary Bar */}
       <section className="rounded-lg border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-slate-900 p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800 dark:text-indigo-200">
               <Layers className="w-3 h-3" />
-              My Compliance Roadmap
+              Compliance Roadmap
             </span>
             <span className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300">
               FYE Code: {fyeCode}
@@ -175,10 +238,15 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
             <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
               Tax Year: {profile.taxYear}
             </span>
+            {roadmap.derivedFromPreset && (
+              <span className="inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 px-2 py-0.5 text-[10px] font-medium text-amber-800 dark:text-amber-200">
+                Using preset FYE — enter exact date in Background Info
+              </span>
+            )}
           </div>
           <p className="text-sm text-slate-800 dark:text-slate-200">
             Showing <span className="font-semibold">{roadmap.milestones.length}</span> tailored
-            milestones anchored to{' '}
+            obligations anchored to{' '}
             <span className="font-mono font-semibold text-slate-900 dark:text-white">
               {roadmap.dateMode === 'incorporation'
                 ? 'Incorporation Date'
@@ -187,7 +255,7 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
                   : 'Financial Year End'}{' '}
               {roadmap.anchorDateIso}
             </span>
-            . Unrelated M/D/N codes are hidden.
+            . Only your selected year-end code ({fyeCode}) is shown here; see Knowledge Base for all other codes.
           </p>
         </div>
 
@@ -198,17 +266,40 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Edit in Agent 0
+            Edit Background Info
           </button>
           <button
             type="button"
             onClick={() => onNavigate('deadlines')}
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >
-            Full Reference DB
+            Knowledge Base
           </button>
         </div>
       </section>
+
+      {/* All Compliance Pillars Overview */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        {([
+          { label: 'Statutory Reporting', count: pillarCounts['Statutory Reporting'], sub: 'Audit & financial statements' },
+          { label: 'Company Registry', count: pillarCounts['Company Registry'], sub: 'NAR1 & corporate filings' },
+          { label: 'Tax (IRD)', count: pillarCounts.Tax, sub: 'BIR51, BRC, TP/CbCR' },
+          { label: 'Employment & MPF', count: pillarCounts['Employment & MPF'], sub: 'MPF & employer returns' },
+        ] as const).map((pillar) => (
+          <div
+            key={pillar.label}
+            className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3"
+          >
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {pillar.label}
+            </div>
+            <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-0.5">
+              {pillar.count}
+            </div>
+            <div className="text-[10px] text-slate-500 dark:text-slate-400">{pillar.sub}</div>
+          </div>
+        ))}
+      </div>
 
       {/* Filters Row: Year Tabs + Category Pills */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
