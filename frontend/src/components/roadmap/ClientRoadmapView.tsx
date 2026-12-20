@@ -301,6 +301,74 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
         ))}
       </div>
 
+      {/* Clear Statutory Requirement Box: Audit Report & BIR51 */}
+      <section className="rounded-lg border border-sky-200 dark:border-sky-800/70 bg-sky-50/70 dark:bg-sky-950/30 p-4 space-y-2.5 text-xs">
+        <div className="flex items-center gap-2 font-semibold text-sky-950 dark:text-sky-100">
+          <ShieldCheck className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
+          HK Audit Report &amp; Profits Tax Return (BIR51) — What Is Required?
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-800 dark:text-slate-200 leading-relaxed">
+          <div className="rounded-md border border-sky-200/80 dark:border-sky-800/50 bg-white/80 dark:bg-slate-900/70 p-3 space-y-1">
+            <div className="font-semibold text-slate-900 dark:text-white">
+              If NOT Dormant (Active Company)
+            </div>
+            <ul className="list-disc list-inside space-y-0.5 text-[11px] text-slate-700 dark:text-slate-300">
+              <li>
+                <strong>MUST</strong> attach <strong>CPA-audited Financial Statements</strong> (with Auditor&apos;s Report) + <strong>Tax Computation</strong> to Form BIR51.
+              </li>
+              <li>
+                <strong>Signed Management Accounts are NOT accepted</strong> for Hong Kong limited companies.
+              </li>
+              <li>
+                <strong>No HK$2M small-company exemption:</strong> even corporations with gross income &le; HK$2,000,000 must submit supporting audited accounts.
+              </li>
+            </ul>
+          </div>
+          <div className="rounded-md border border-sky-200/80 dark:border-sky-800/50 bg-white/80 dark:bg-slate-900/70 p-3 space-y-1">
+            <div className="font-semibold text-slate-900 dark:text-white">
+              Only Exemption: Dormant Company (Cap. 622 s. 5 &amp; s. 447)
+            </div>
+            <ul className="list-disc list-inside space-y-0.5 text-[11px] text-slate-700 dark:text-slate-300">
+              <li>
+                Must pass &amp; file a <strong>Special Resolution</strong> with the Companies Registry with <strong>zero accounting transactions</strong>.
+              </li>
+              <li>
+                Exempt from statutory audit, <strong>but still MUST file Form BIR51</strong> on time if issued by the IRD (audited accounts attachment waived).
+              </li>
+              <li>
+                Must still retain accounting records for at least <strong>7 years</strong> (IRO Cap. 112 s. 51C).
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 pt-0.5 text-[10px]">
+          <a
+            href="https://www.ird.gov.hk/eng/tax/ptr_fr.htm"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-300 underline hover:opacity-80"
+          >
+            IRD Filing Requirements Reminder <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+          <a
+            href="https://www.ird.gov.hk/eng/faq/cpt51.htm"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-300 underline hover:opacity-80"
+          >
+            IRD BIR51 FAQ (Dormant Rules) <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+          <a
+            href="https://www.ird.gov.hk/eng/tax/bus_rke.htm"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-300 underline hover:opacity-80"
+          >
+            IRO s. 51C Record Keeping <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+        </div>
+      </section>
+
       {/* Filters Row: Year Tabs + Category Pills */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter by year">
