@@ -219,6 +219,34 @@ export const Agent0View: React.FC<Props> = ({
     answers.isFirstPtr,
   ]);
 
+  const applyParsedToForm = (parsed: ParsedIntakePreview) => {
+    const cls = parsed.classification;
+    const profilePatch: Partial<Agent0Profile> = {
+      jurisdictionId: parsed.jurisdictionId,
+      dateMode: parsed.dateMode,
+    };
+    if (parsed.entityType) {
+      profilePatch.entityType = parsed.entityType;
+    }
+    if (parsed.detectedDate) {
+      if (parsed.dateMode === 'incorporation') {
+        profilePatch.incorporationDate = parsed.detectedDate;
+      } else if (parsed.dateMode === 'cessation') {
+        profilePatch.cessationDate = parsed.detectedDate;
+      } else {
+        profilePatch.fyeDate = parsed.detectedDate;
+      }
+    }
+    if (cls) {
+      profilePatch.fyeCode = cls.fyeCode;
+      profilePatch.fyeMonthPreset = cls.fyeMonthPreset;
+      profilePatch.taxYear = cls.taxYear;
+    }
+    onUpdateProfile(profilePatch);
+    onSelectPurpose(parsed.purposeId);
+    onUpdateAnswers(parsed.extractedFlags);
+  };
+
   const handleAnalyzePrompt = (overrideText?: string) => {
     const text = (overrideText ?? promptInput).trim();
     if (!text) {
@@ -229,37 +257,16 @@ export const Agent0View: React.FC<Props> = ({
     setPromptError(null);
     if (overrideText !== undefined) setPromptInput(overrideText);
     setIsAnalyzing(true);
-    setParsedPreview(parseClientPrompt(text));
+    const parsed = parseClientPrompt(text);
+    setParsedPreview(parsed);
+    // Immediately pre-fill the form below so fields are never left blank after Analyze
+    applyParsedToForm(parsed);
     window.setTimeout(() => setIsAnalyzing(false), 180);
   };
 
   const handleConfirmPreview = (openRoadmap = false) => {
     if (!parsedPreview) return;
-    const cls = parsedPreview.classification;
-    const profilePatch: Partial<Agent0Profile> = {
-      jurisdictionId: parsedPreview.jurisdictionId,
-      dateMode: parsedPreview.dateMode,
-    };
-    if (parsedPreview.entityType) {
-      profilePatch.entityType = parsedPreview.entityType;
-    }
-    if (parsedPreview.detectedDate) {
-      if (parsedPreview.dateMode === 'incorporation') {
-        profilePatch.incorporationDate = parsedPreview.detectedDate;
-      } else if (parsedPreview.dateMode === 'cessation') {
-        profilePatch.cessationDate = parsedPreview.detectedDate;
-      } else {
-        profilePatch.fyeDate = parsedPreview.detectedDate;
-      }
-    }
-    if (cls) {
-      profilePatch.fyeCode = cls.fyeCode;
-      profilePatch.fyeMonthPreset = cls.fyeMonthPreset;
-      profilePatch.taxYear = cls.taxYear;
-    }
-    onUpdateProfile(profilePatch);
-    onSelectPurpose(parsedPreview.purposeId);
-    onUpdateAnswers(parsedPreview.extractedFlags);
+    applyParsedToForm(parsedPreview);
     if (openRoadmap) {
       onJumpToTab('roadmap');
     } else {
