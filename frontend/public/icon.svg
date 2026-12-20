@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <!-- Tax Form Paper -->
+  <path d="M132 76h174l74 74v262a24 24 0 0 1-24 24H132a24 24 0 0 1-24-24V100a24 24 0 0 1 24-24z" fill="#f8fafc"/>
+  <!-- Folded corner -->
+  <path d="M306 76v50a24 24 0 0 0 24 24h50z" fill="#cbd5e1"/>
+  <!-- TAX header bar -->
+  <rect x="148" y="122" width="126" height="44" rx="8" fill="#1e3a5f"/>
+  <text x="211" y="153" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="800" fill="#ffffff" letter-spacing="2">TAX</text>
+  <!-- Form lines & numeric boxes -->
+  <rect x="148" y="198" width="118" height="16" rx="8" fill="#64748b"/>
+  <rect x="284" y="194" width="60" height="24" rx="6" fill="#e2e8f0"/>
+  <rect x="148" y="242" width="100" height="16" rx="8" fill="#94a3b8"/>
+  <rect x="284" y="238" width="60" height="24" rx="6" fill="#e2e8f0"/>
+  <rect x="148" y="286" width="112" height="16" rx="8" fill="#94a3b8"/>
+  <rect x="284" y="282" width="60" height="24" rx="6" fill="#e2e8f0"/>
+  <!-- Total line -->
+  <line x1="148" y1="334" x2="344" y2="334" stroke="#1e3a5f" stroke-width="5" stroke-linecap="round"/>
+  <rect x="148" y="354" width="84" height="20" rx="8" fill="#1e3a5f"/>
+  <rect x="266" y="350" width="78" height="28" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <!-- Verified Checkmark Badge -->
+  <circle cx="366" cy="396" r="54" fill="#059669" stroke="#0f172a" stroke-width="10"/>
+  <path d="M341 396l17 17 34-36" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
