@@ -1482,7 +1482,7 @@ export function parseClientPrompt(input: string): ParsedIntakePreview {
   let eventType: ParsedIntakePreview['eventType'] = 'ongoing';
   let dateMode: Agent0DateMode = 'fye';
 
-  if (/(compare|comparison|versus|\bvs\b|比較|對比)/i.test(raw) || ((lower.includes('hk') || lower.includes('香港')) && /(uae|au|uk|australia|英國|澳洲|阿聯酋)/i.test(raw))) {
+  if (/(compare|comparison|versus|\bvs\b|比較|對比)/i.test(raw) || ((lower.includes('hk') || lower.includes('香港')) && /(\buae\b|\bau\b|\buk\b|australia|英國|澳洲|阿聯酋)/i.test(raw))) {
     purposeId = 'global-compare';
     eventType = 'compare';
   } else if (/(change.*(?:fye|year\s*end)|改年結|更改年結|轉年結)/i.test(raw)) {

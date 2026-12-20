@@ -766,7 +766,7 @@ export const Agent0View: React.FC<Props> = ({
                               : (profile.fyeDate ?? '')
                         }
                         onChange={(e) => handleDateChange(dateMode, e.target.value)}
-                        className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
+                        className="w-full min-w-0 max-w-full box-border rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
                       />
                     </div>
 
