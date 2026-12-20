@@ -161,9 +161,9 @@ html.light .bg-rose-500\/20 {
   background-color: var(--danger-bg) !important;
 }
 
-html.light .bg-indigo-500\/10,
-html.light .bg-indigo-500\/15,
-html.light .bg-indigo-500\/20 {
+html.light .bg-blue-500\/10,
+html.light .bg-blue-500\/15,
+html.light .bg-blue-500\/20 {
   background-color: var(--accent-soft) !important;
 }
 
@@ -214,10 +214,10 @@ html.light .text-slate-500 {
 }
 
 /* Strong WCAG AA/AAA contrast for ALL tinted text including opacity modifiers */
-html.light .text-indigo-100,
-html.light .text-indigo-200,
-html.light .text-indigo-300,
-html.light .text-indigo-300\/80 {
+html.light .text-blue-100,
+html.light .text-blue-200,
+html.light .text-blue-300,
+html.light .text-blue-300\/80 {
   color: #3730a3 !important;
 }
 
@@ -260,9 +260,9 @@ html.light .text-rose-400 {
   color: #9f1239 !important;
 }
 
-html.light .from-indigo-950\/60,
-html.light .from-indigo-950\/50,
-html.light .from-indigo-950\/40 {
+html.light .from-blue-950\/60,
+html.light .from-blue-950\/50,
+html.light .from-blue-950\/40 {
   --tw-gradient-from: #eef2ff !important;
 }
 
@@ -280,8 +280,8 @@ html.light .to-slate-950 {
 }
 
 /* Ensure solid accent buttons keep readable white text */
-html.light .bg-indigo-600.text-white,
-html.light .bg-indigo-500.text-white,
+html.light .bg-blue-600.text-white,
+html.light .bg-blue-500.text-white,
 html.light .bg-sky-600.text-white,
 html.light .bg-emerald-600.text-white,
 html.light .bg-rose-600.text-white {

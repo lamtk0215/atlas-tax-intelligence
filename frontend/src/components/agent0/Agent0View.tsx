@@ -145,7 +145,7 @@ function QuestionPills<T extends string>({
               aria-pressed={active}
               className={`px-2.5 py-1 rounded-md border text-[11px] font-medium transition ${
                 active
-                  ? 'border-indigo-400/70 bg-indigo-500/20 text-indigo-100'
+                  ? 'border-blue-400/70 bg-blue-500/20 text-blue-100'
                   : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
               }`}
             >
@@ -402,17 +402,17 @@ export const Agent0View: React.FC<Props> = ({
   return (
     <div className="space-y-4">
       {/* Top Hero Strip + 3-Step Progress Bar */}
-      <section className="rounded-lg border border-indigo-500/35 bg-gradient-to-r from-indigo-950/60 via-slate-900/90 to-slate-900/80 p-4 space-y-3">
+      <section className="rounded-lg border border-blue-500/35 bg-gradient-to-r from-blue-950/60 via-slate-900/90 to-slate-900/80 p-4 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-lg border border-indigo-400/40 bg-indigo-500/20 flex items-center justify-center shrink-0">
-              <Bot className="w-5 h-5 text-indigo-300" />
+            <div className="w-9 h-9 rounded-lg border border-blue-400/40 bg-blue-500/20 flex items-center justify-center shrink-0">
+              <Bot className="w-5 h-5 text-blue-300" />
             </div>
             <div>
               <h1 className="text-sm font-semibold uppercase tracking-wider text-white flex items-center gap-2">
                 Background Info
                 {output.highlights.active && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 text-[10px] font-medium normal-case tracking-normal text-indigo-200">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-blue-400/40 bg-blue-500/20 text-[10px] font-medium normal-case tracking-normal text-blue-200">
                     <Sparkles className="w-2.5 h-2.5" /> Tailored to Your Profile
                   </span>
                 )}
@@ -427,7 +427,7 @@ export const Agent0View: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onJumpToTab('roadmap')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600 text-xs font-medium text-white hover:bg-indigo-500 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-900 text-xs font-medium text-white hover:bg-blue-800 transition cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" /> View Compliance Roadmap
             </button>
@@ -447,7 +447,7 @@ export const Agent0View: React.FC<Props> = ({
         </div>
 
         {/* Freestyle Question Box (EN / ZH) */}
-        <div className="rounded-md border border-indigo-500/30 bg-slate-950/60 p-3 space-y-2.5">
+        <div className="rounded-md border border-blue-500/30 bg-slate-950/60 p-3 space-y-2.5">
           <div className="flex flex-col sm:flex-row gap-2">
             <textarea
               id="agent0-freestyle-input"
@@ -467,7 +467,7 @@ export const Agent0View: React.FC<Props> = ({
               className={`flex-1 resize-none rounded-md border bg-slate-900 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-400 focus:outline-none ${
                 promptError
                   ? 'border-rose-500 focus:border-rose-400'
-                  : 'border-slate-700 focus:border-indigo-400'
+                  : 'border-slate-700 focus:border-blue-400'
               }`}
             />
             <button
@@ -475,8 +475,8 @@ export const Agent0View: React.FC<Props> = ({
               onClick={() => handleAnalyzePrompt()}
               className={`shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold text-white transition cursor-pointer ${
                 promptInput.trim()
-                  ? 'bg-indigo-600 hover:bg-indigo-500'
-                  : 'bg-indigo-600/75 hover:bg-indigo-600'
+                  ? 'bg-blue-900 hover:bg-blue-800'
+                  : 'bg-blue-900/75 hover:bg-blue-900'
               }`}
             >
               <Sparkles className={`w-3.5 h-3.5 ${isAnalyzing ? 'animate-spin' : ''}`} />
@@ -500,7 +500,7 @@ export const Agent0View: React.FC<Props> = ({
                 key={example}
                 type="button"
                 onClick={() => handleAnalyzePrompt(example)}
-                className="px-2 py-1 rounded-full border border-slate-700 bg-slate-900 text-[10px] text-slate-300 hover:border-indigo-400/60 hover:text-indigo-200 transition text-left"
+                className="px-2 py-1 rounded-full border border-slate-700 bg-slate-900 text-[10px] text-slate-300 hover:border-blue-400/60 hover:text-blue-200 transition text-left"
               >
                 {example}
               </button>
@@ -508,9 +508,9 @@ export const Agent0View: React.FC<Props> = ({
           </div>
 
           {parsedPreview && (
-            <div className="rounded-md border border-indigo-400/45 bg-indigo-500/10 p-3 space-y-2.5">
+            <div className="rounded-md border border-blue-400/45 bg-blue-500/10 p-3 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs font-semibold text-indigo-100">
+                <div className="text-xs font-semibold text-blue-100">
                   We understood your situation as:
                 </div>
                 <span className="text-[10px] text-slate-400">
@@ -518,14 +518,14 @@ export const Agent0View: React.FC<Props> = ({
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5 text-[11px]">
-                <span className="px-2 py-0.5 rounded border border-indigo-400/40 bg-slate-900/70 text-slate-100">
+                <span className="px-2 py-0.5 rounded border border-blue-400/40 bg-slate-900/70 text-slate-100">
                   Jurisdiction: {COUNTRY_PROFILES.find((c) => c.id === parsedPreview.jurisdictionId)?.name ?? parsedPreview.jurisdictionId.toUpperCase()}
                 </span>
-                <span className="px-2 py-0.5 rounded border border-indigo-400/40 bg-slate-900/70 text-slate-100">
+                <span className="px-2 py-0.5 rounded border border-blue-400/40 bg-slate-900/70 text-slate-100">
                   Goal: {AGENT0_PURPOSES.find((p) => p.id === parsedPreview.purposeId)?.shortTitle ?? parsedPreview.purposeId}
                 </span>
                 {parsedPreview.entityType && (
-                  <span className="px-2 py-0.5 rounded border border-indigo-400/40 bg-slate-900/70 text-slate-100">
+                  <span className="px-2 py-0.5 rounded border border-blue-400/40 bg-slate-900/70 text-slate-100">
                     Entity: {ENTITY_OPTIONS.find((e) => e.value === parsedPreview.entityType)?.label ?? parsedPreview.entityType}
                   </span>
                 )}
@@ -572,7 +572,7 @@ export const Agent0View: React.FC<Props> = ({
                               );
                             }
                           }}
-                          className="px-2 py-0.5 rounded border border-slate-600 bg-slate-900 text-[10px] text-slate-200 hover:border-indigo-400 hover:text-indigo-200 transition"
+                          className="px-2 py-0.5 rounded border border-slate-600 bg-slate-900 text-[10px] text-slate-200 hover:border-blue-400 hover:text-blue-200 transition"
                         >
                           {opt.label}
                         </button>
@@ -592,7 +592,7 @@ export const Agent0View: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => handleConfirmPreview(true)}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 transition cursor-pointer"
                 >
                   Confirm &amp; Open Compliance Roadmap
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -600,7 +600,7 @@ export const Agent0View: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => handleConfirmPreview(false)}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-indigo-400/50 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 hover:bg-indigo-500/20 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-blue-400/50 bg-blue-500/10 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-200 hover:bg-blue-800/20 transition cursor-pointer"
                 >
                   Pre-fill Form Below
                 </button>
@@ -644,16 +644,16 @@ export const Agent0View: React.FC<Props> = ({
                 onClick={() => setActiveStep(s.num)}
                 className={`text-left px-3 py-2 rounded-md border transition ${
                   active
-                    ? 'border-indigo-400/70 bg-indigo-500/20 text-white'
+                    ? 'border-blue-400/70 bg-blue-500/20 text-white'
                     : done
-                      ? 'border-indigo-500/30 bg-slate-950/60 text-indigo-100 hover:border-indigo-400/50'
+                      ? 'border-blue-500/30 bg-slate-950/60 text-blue-100 hover:border-blue-400/50'
                       : 'border-slate-800 bg-slate-950/50 text-slate-300 hover:border-slate-700'
                 }`}
               >
                 <div className="text-[11px] font-semibold flex items-center justify-between gap-1">
                   <span className="truncate">{s.label}</span>
                   {done && !active && (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-300 shrink-0" />
                   )}
                 </div>
                 <div className="text-[10px] text-slate-400 truncate mt-0.5">{s.sub}</div>
@@ -670,11 +670,11 @@ export const Agent0View: React.FC<Props> = ({
           {/* Step 1: Company Profile */}
           <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-blue-300">
                 Step 1 · Company Profile
               </h2>
               {isHk && (
-                <span className="px-2 py-0.5 rounded border border-indigo-400/35 bg-indigo-500/15 font-mono text-[10px] text-indigo-200 tabular-nums">
+                <span className="px-2 py-0.5 rounded border border-blue-400/35 bg-blue-500/15 font-mono text-[10px] text-blue-200 tabular-nums">
                   {profile.fyeCode} Code · Y/A {profile.taxYear} · {hkReadoutDeadline}
                 </span>
               )}
@@ -705,7 +705,7 @@ export const Agent0View: React.FC<Props> = ({
                   id="agent0-entity-type"
                   value={profile.entityType}
                   onChange={(e) => onUpdateProfile({ entityType: e.target.value as Agent0EntityType })}
-                  className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
+                  className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-400"
                 >
                   {ENTITY_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -736,7 +736,7 @@ export const Agent0View: React.FC<Props> = ({
                           onClick={() => onUpdateProfile({ dateMode: m.id })}
                           className={`px-2 py-0.5 rounded text-[10px] font-medium border transition ${
                             dateMode === m.id
-                              ? 'border-indigo-400/70 bg-indigo-500/20 text-indigo-100'
+                              ? 'border-blue-400/70 bg-blue-500/20 text-blue-100'
                               : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200'
                           }`}
                         >
@@ -766,7 +766,7 @@ export const Agent0View: React.FC<Props> = ({
                               : (profile.fyeDate ?? '')
                         }
                         onChange={(e) => handleDateChange(dateMode, e.target.value)}
-                        className="w-full min-w-0 max-w-full box-border rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
+                        className="w-full min-w-0 max-w-full box-border rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-blue-400"
                       />
                     </div>
 
@@ -779,7 +779,7 @@ export const Agent0View: React.FC<Props> = ({
                         <span className="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/15 text-[11px] font-semibold text-emerald-200">
                           Y/A {hkClassification?.taxYear ?? profile.taxYear}
                         </span>
-                        <span className="px-2 py-1 rounded border border-indigo-400/40 bg-indigo-500/15 text-[11px] font-semibold text-indigo-200">
+                        <span className="px-2 py-1 rounded border border-blue-400/40 bg-blue-500/15 text-[11px] font-semibold text-blue-200">
                           {hkClassification?.fyeCode ?? profile.fyeCode} Code
                         </span>
                         {hkClassification?.taxYearEnd && (
@@ -801,7 +801,7 @@ export const Agent0View: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setShowAdvancedOverride((v) => !v)}
-                      className="text-[10px] text-slate-400 hover:text-indigo-300 underline"
+                      className="text-[10px] text-slate-400 hover:text-blue-300 underline"
                     >
                       {showAdvancedOverride ? 'Hide manual override' : 'Advanced: override FYE preset or Tax Year manually'}
                     </button>
@@ -811,7 +811,7 @@ export const Agent0View: React.FC<Props> = ({
                           id="agent0-fye"
                           value={profile.fyeMonthPreset}
                           onChange={(e) => handleFyePresetChange(e.target.value)}
-                          className="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-indigo-400"
+                          className="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-blue-400"
                         >
                           {FYE_MONTH_PRESETS.map((p) => (
                             <option key={p.id} value={p.id}>
@@ -823,7 +823,7 @@ export const Agent0View: React.FC<Props> = ({
                           id="agent0-tax-year"
                           value={profile.taxYear}
                           onChange={(e) => onUpdateProfile({ taxYear: e.target.value })}
-                          className="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-indigo-400"
+                          className="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-blue-400"
                         >
                           <option value="2025/26">Y/A 2025/26 (Verified)</option>
                           <option value="2024/25">Y/A 2024/25 (Verified)</option>
@@ -845,7 +845,7 @@ export const Agent0View: React.FC<Props> = ({
                     id="agent0-tax-rep"
                     value={profile.hasTaxRep ? 'yes' : 'no'}
                     onChange={(e) => onUpdateProfile({ hasTaxRep: e.target.value === 'yes' })}
-                    className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
+                    className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-400"
                   >
                     <option value="yes">Yes — Tax Representative appointed (Block Extension eligible)</option>
                     <option value="no">No — Unrepresented (1 month statutory window from BIR51 issue)</option>
@@ -858,7 +858,7 @@ export const Agent0View: React.FC<Props> = ({
           {/* Step 2: Purpose / Goal Selector */}
           <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-blue-300">
                 Step 2 · Purpose / Goal
               </h2>
               <span className="text-[10px] text-slate-400">Pick 1 goal to launch adaptive questions</span>
@@ -876,12 +876,12 @@ export const Agent0View: React.FC<Props> = ({
                     aria-pressed={active}
                     className={`text-left rounded-md border p-3 transition flex flex-col gap-1.5 ${
                       active
-                        ? 'border-indigo-400/70 bg-indigo-500/15 text-white ring-1 ring-indigo-400/30'
+                        ? 'border-blue-400/70 bg-blue-500/15 text-white ring-1 ring-blue-400/30'
                         : 'border-slate-800 bg-slate-950/60 text-slate-200 hover:border-slate-700 hover:bg-slate-800/60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-indigo-300 font-semibold">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-blue-300 font-semibold">
                         <Icon className="w-3.5 h-3.5 shrink-0" />
                         {p.tag}
                       </span>
@@ -901,9 +901,9 @@ export const Agent0View: React.FC<Props> = ({
 
           {/* Step 3: Adaptive Clarifying Questions */}
           {purposeId && (
-            <div className="rounded-lg border border-indigo-500/30 bg-slate-900/60 p-4 space-y-3">
+            <div className="rounded-lg border border-blue-500/30 bg-slate-900/60 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-blue-300">
                   Step 3 · Adaptive Questions
                 </h2>
                 <span className="text-[10px] text-slate-400">
@@ -912,10 +912,10 @@ export const Agent0View: React.FC<Props> = ({
               </div>
 
               {/* Decision Summary Banner */}
-              <div className="rounded-md border border-indigo-400/40 bg-indigo-500/15 px-3 py-2.5 flex items-start gap-2 text-xs text-indigo-100">
-                <Sparkles className="w-4 h-4 text-indigo-300 shrink-0 mt-0.5" />
+              <div className="rounded-md border border-blue-400/40 bg-blue-500/15 px-3 py-2.5 flex items-start gap-2 text-xs text-blue-100">
+                <Sparkles className="w-4 h-4 text-blue-300 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-indigo-300 font-semibold">
+                  <div className="text-[10px] uppercase tracking-wider text-blue-300 font-semibold">
                     Recommended Path / Summary
                   </div>
                   <div className="font-semibold text-white mt-0.5">{output.headline}</div>
@@ -1142,7 +1142,7 @@ export const Agent0View: React.FC<Props> = ({
                             changeSubType: e.target.value as Agent0Answers['changeSubType'],
                           })
                         }
-                        className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
+                        className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-400"
                       >
                         {CORPORATE_CHANGE_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -1208,12 +1208,12 @@ export const Agent0View: React.FC<Props> = ({
                               aria-pressed={selected}
                               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-medium transition ${
                                 selected
-                                  ? 'border-indigo-400/70 bg-indigo-500/20 text-indigo-100'
+                                  ? 'border-blue-400/70 bg-blue-500/20 text-blue-100'
                                   : 'border-slate-700 bg-slate-900 text-slate-400 hover:bg-slate-800'
                               }`}
                             >
                               {selected ? (
-                                <CheckSquare className="w-3 h-3 text-indigo-300" />
+                                <CheckSquare className="w-3 h-3 text-blue-300" />
                               ) : (
                                 <Square className="w-3 h-3 text-slate-500" />
                               )}
@@ -1261,14 +1261,14 @@ export const Agent0View: React.FC<Props> = ({
                     onClick={() => onJumpToTab(card.tab)}
                     className={`w-full text-left rounded-md border px-3 py-2.5 transition flex items-center justify-between gap-2 ${
                       active
-                        ? 'border-indigo-400/50 bg-indigo-500/10 hover:bg-indigo-500/20 text-white'
+                        ? 'border-blue-400/50 bg-blue-500/10 hover:bg-blue-800/20 text-white'
                         : 'border-slate-800 bg-slate-950/60 hover:bg-slate-800/70 text-slate-300'
                     }`}
                   >
                     <div className="flex items-start gap-2.5 min-w-0">
                       <Icon
                         className={`w-4 h-4 shrink-0 mt-0.5 ${
-                          active ? 'text-indigo-300' : 'text-slate-500'
+                          active ? 'text-blue-300' : 'text-slate-500'
                         }`}
                       />
                       <div className="min-w-0">
@@ -1278,7 +1278,7 @@ export const Agent0View: React.FC<Props> = ({
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {active && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-[10px] font-semibold font-mono tabular-nums">
+                        <span className="px-1.5 py-0.5 rounded-full bg-blue-500/25 border border-blue-400/40 text-blue-200 text-[10px] font-semibold font-mono tabular-nums">
                           {card.count}
                         </span>
                       )}
@@ -1312,7 +1312,7 @@ export const Agent0View: React.FC<Props> = ({
                 Live Verified Checklist
               </h2>
               {totalCount > 0 && (
-                <span className="font-mono text-[11px] text-indigo-200 tabular-nums">
+                <span className="font-mono text-[11px] text-blue-200 tabular-nums">
                   {completedCount} / {totalCount} done ({progressPct}%)
                 </span>
               )}
@@ -1321,7 +1321,7 @@ export const Agent0View: React.FC<Props> = ({
             {totalCount > 0 && (
               <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
                 <div
-                  className="h-full bg-indigo-400 transition-all duration-200"
+                  className="h-full bg-blue-400 transition-all duration-200"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
@@ -1359,7 +1359,7 @@ export const Agent0View: React.FC<Props> = ({
                               {done ? (
                                 <CheckSquare className="w-4 h-4 text-emerald-400" />
                               ) : (
-                                <Square className="w-4 h-4 text-slate-500 hover:text-indigo-300" />
+                                <Square className="w-4 h-4 text-slate-500 hover:text-blue-300" />
                               )}
                             </button>
                             <div className="min-w-0 flex-1 space-y-1">
@@ -1407,7 +1407,7 @@ export const Agent0View: React.FC<Props> = ({
                                   <button
                                     type="button"
                                     onClick={() => onJumpToTab(item.jumpTab!, item.jumpTargetId)}
-                                    className="text-indigo-300 hover:text-indigo-200 hover:underline font-medium shrink-0"
+                                    className="text-blue-300 hover:text-blue-200 hover:underline font-medium shrink-0"
                                   >
                                     View in tab →
                                   </button>
@@ -1435,10 +1435,10 @@ export const Agent0View: React.FC<Props> = ({
           className="w-full flex items-center justify-between px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-200 hover:bg-slate-800/40 transition"
         >
           <span className="flex items-center gap-2">
-            <Bot className="w-4 h-4 text-indigo-400 shrink-0" />
+            <Bot className="w-4 h-4 text-blue-400 shrink-0" />
             Master Orchestrator &amp; Specialist Agent Roster ({MASTER_AGENT_ROSTER.length} Agents)
             {output.highlights.active && (
-              <span className="ml-1 px-2 py-0.5 rounded-full border border-indigo-400/40 bg-indigo-500/15 text-[10px] font-medium normal-case tracking-normal text-indigo-200">
+              <span className="ml-1 px-2 py-0.5 rounded-full border border-blue-400/40 bg-blue-500/15 text-[10px] font-medium normal-case tracking-normal text-blue-200">
                 {activeAgentSet.size} active for current goal
               </span>
             )}
@@ -1459,14 +1459,14 @@ export const Agent0View: React.FC<Props> = ({
                   key={ag.id}
                   className={`rounded-md border p-3 space-y-1 transition ${
                     isGoalActive
-                      ? 'border-indigo-400/60 bg-indigo-500/10'
+                      ? 'border-blue-400/60 bg-blue-500/10'
                       : 'border-slate-800 bg-slate-950/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-white">{ag.name}</span>
                     {isGoalActive ? (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200 shrink-0">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-blue-400/40 bg-blue-500/20 text-[9px] font-semibold text-blue-200 shrink-0">
                         Active for Current Goal
                       </span>
                     ) : (

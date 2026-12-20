@@ -331,9 +331,9 @@ export default function App() {
             : 0;
 
         const activeStyle = isAgent0
-          ? 'bg-indigo-500/20 text-indigo-100 border-indigo-500/50'
+          ? 'bg-blue-500/20 text-blue-100 border-blue-500/50'
           : 'bg-sky-500/20 text-sky-200 border-sky-500/40';
-        const subtitleActive = isAgent0 ? 'text-indigo-300/80' : 'text-sky-300/80';
+        const subtitleActive = isAgent0 ? 'text-blue-300/80' : 'text-sky-300/80';
 
         const tooltipText =
           badgeCount > 0
@@ -358,7 +358,7 @@ export default function App() {
             <Icon className="w-4 h-4 shrink-0 mt-0.5" />
             {collapsed && badgeCount > 0 && (
               <span
-                className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-indigo-400"
+                className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-400"
                 aria-hidden="true"
               />
             )}
@@ -375,7 +375,7 @@ export default function App() {
                   </div>
                 </div>
                 {badgeCount > 0 && (
-                  <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-[10px] font-semibold font-mono tabular-nums">
+                  <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-blue-500/25 border border-blue-400/40 text-blue-200 text-[10px] font-semibold font-mono tabular-nums">
                     {badgeCount}
                   </span>
                 )}
@@ -501,20 +501,20 @@ export default function App() {
           {/* Right Controls: Agent 0 Active Chip + HK FYE Code + Tax Year */}
           <div className="flex flex-wrap items-center gap-3">
             {agent0Output.highlights.active && (
-              <div className="inline-flex items-center gap-1.5 rounded-md border border-indigo-400/45 bg-indigo-500/15 px-2 py-1 text-[11px] text-indigo-100">
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-blue-400/45 bg-blue-500/15 px-2 py-1 text-[11px] text-blue-100">
                 <button
                   type="button"
                   onClick={() => setActiveNav('agent0')}
                   className="inline-flex items-center gap-1 hover:text-white font-medium"
                 >
-                  <Sparkles className="w-3 h-3 text-indigo-300" />
+                  <Sparkles className="w-3 h-3 text-blue-300" />
                   <span>Agent 0 Active · {totalHighlights} highlights</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleResetAgent0}
                   aria-label="Reset Agent 0 highlights"
-                  className="ml-1 inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded border border-indigo-400/40 bg-indigo-500/20 text-[10px] text-indigo-200 hover:bg-indigo-500/35 transition"
+                  className="ml-1 inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded border border-blue-400/40 bg-blue-500/20 text-[10px] text-blue-200 hover:bg-blue-800/35 transition"
                 >
                   <RotateCcw className="w-2.5 h-2.5" /> Reset
                 </button>
@@ -578,7 +578,7 @@ export default function App() {
             >
               {theme === 'light' ? (
                 <>
-                  <Moon className="w-3.5 h-3.5 text-indigo-600" />
+                  <Moon className="w-3.5 h-3.5 text-blue-600" />
                   <span className="hidden sm:inline">Dark</span>
                 </>
               ) : (

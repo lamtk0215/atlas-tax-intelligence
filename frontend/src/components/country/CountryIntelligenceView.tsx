@@ -333,7 +333,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
           <button
             type="button"
             onClick={onOpenRoadmap}
-            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 transition-colors cursor-pointer shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5" />
             Open My Personalized Roadmap
@@ -342,11 +342,11 @@ export const CountryIntelligenceView: React.FC<Props> = ({
       </div>
 
       {isAgent0Active && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-indigo-400/40 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-400/40 bg-blue-500/10 px-3 py-2 text-xs text-blue-100">
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-blue-300 shrink-0" />
             <span className="truncate">
-              <strong className="text-indigo-200">Highlighted by Agent 0:</strong>{' '}
+              <strong className="text-blue-200">Highlighted by Agent 0:</strong>{' '}
               {agent0Highlights?.summary}
             </span>
           </div>
@@ -355,7 +355,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onReturnToAgent0}
-                className="text-[11px] text-indigo-200 hover:text-white hover:underline font-medium"
+                className="text-[11px] text-blue-200 hover:text-white hover:underline font-medium"
               >
                 Back to Agent 0
               </button>
@@ -364,7 +364,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onResetAgent0}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-indigo-400/40 bg-indigo-500/15 text-[11px] text-indigo-200 hover:bg-indigo-500/25 transition"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-blue-400/40 bg-blue-500/15 text-[11px] text-blue-200 hover:bg-blue-500/25 transition"
               >
                 <RotateCcw className="w-3 h-3" /> Reset
               </button>
@@ -537,7 +537,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
                         }}
                         className={`cursor-pointer align-top transition-colors focus:outline-none focus:bg-slate-800/45 ${
                           isHighlighted
-                            ? 'border-l-2 border-l-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/15'
+                            ? 'border-l-2 border-l-blue-400 bg-blue-500/10 hover:bg-blue-500/15'
                             : isExpanded
                               ? 'bg-slate-800/45'
                               : 'hover:bg-slate-800/30'
@@ -581,7 +581,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
                           <div className="font-medium text-slate-100 leading-snug flex flex-wrap items-center gap-1.5">
                             <span>{row.obligation}</span>
                             {isHighlighted && (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200">
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded border border-blue-400/40 bg-blue-500/20 text-[9px] font-semibold text-blue-200">
                                 Agent 0
                               </span>
                             )}
@@ -809,7 +809,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
                             onClick={() => toggleCheck(item.id)}
                             className={`w-full flex items-start gap-2 text-left text-[11px] hover:text-white rounded px-1.5 py-1 transition ${
                               isItemHighlighted
-                                ? 'border-l-2 border-l-indigo-400 bg-indigo-500/10 ring-1 ring-indigo-400/40'
+                                ? 'border-l-2 border-l-blue-400 bg-blue-500/10 ring-1 ring-blue-400/40'
                                 : ''
                             }`}
                           >
@@ -821,7 +821,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
                             <span className={done ? 'line-through text-slate-500' : 'text-slate-200'}>
                               {item.label} <span className="text-slate-500">({item.required})</span>
                               {isItemHighlighted && (
-                                <span className="ml-1.5 inline-block px-1 py-0.2 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200">
+                                <span className="ml-1.5 inline-block px-1 py-0.2 rounded border border-blue-400/40 bg-blue-500/20 text-[9px] font-semibold text-blue-200">
                                   Agent 0
                                 </span>
                               )}
@@ -895,7 +895,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
                       key={sr.title}
                       className={`rounded border p-3 space-y-1 transition-colors ${
                         isRuleHighlighted
-                          ? 'border-indigo-400/60 border-l-2 border-l-indigo-400 bg-indigo-500/10 ring-1 ring-indigo-400/40'
+                          ? 'border-blue-400/60 border-l-2 border-l-blue-400 bg-blue-500/10 ring-1 ring-blue-400/40'
                           : 'border-slate-800 bg-slate-950/50'
                       }`}
                     >
@@ -903,7 +903,7 @@ export const CountryIntelligenceView: React.FC<Props> = ({
                         <span className="font-semibold text-white flex items-center gap-1.5 flex-wrap">
                           <span>{sr.title}</span>
                           {isRuleHighlighted && (
-                            <span className="px-1.5 py-0.2 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200">
+                            <span className="px-1.5 py-0.2 rounded border border-blue-400/40 bg-blue-500/20 text-[9px] font-semibold text-blue-200">
                               Agent 0
                             </span>
                           )}

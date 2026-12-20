@@ -179,7 +179,7 @@ export function SearchableCombobox({
             if (!open) setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className="w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-8 pr-8 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 transition"
+          className="w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-8 pr-8 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 transition"
         />
         <button
           type="button"
@@ -227,7 +227,7 @@ export function SearchableCombobox({
                   }}
                   className={`flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer transition ${
                     isActive
-                      ? 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-900 dark:text-indigo-100'
+                      ? 'bg-blue-50 dark:bg-blue-500/20 text-blue-900 dark:text-blue-100'
                       : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -243,7 +243,7 @@ export function SearchableCombobox({
                     </div>
                   </div>
                   {isSelected && (
-                    <Check className="w-3.5 h-3.5 shrink-0 text-indigo-600 dark:text-indigo-300" />
+                    <Check className="w-3.5 h-3.5 shrink-0 text-blue-600 dark:text-blue-300" />
                   )}
                 </li>
               );

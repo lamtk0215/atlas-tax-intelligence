@@ -62,10 +62,10 @@ const CATEGORY_META: Record<
   },
   Corporate: {
     label: 'Corporate / Audit',
-    dot: 'bg-indigo-600 dark:bg-indigo-400',
+    dot: 'bg-blue-900 dark:bg-blue-400',
     badge:
-      'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800',
-    borderActive: 'border-indigo-500 ring-2 ring-indigo-500/25',
+      'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800',
+    borderActive: 'border-blue-500 ring-2 ring-blue-500/25',
   },
   Internal: {
     label: 'Internal Close',
@@ -121,8 +121,8 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
     return (
       <section className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-5">
         <div className="text-center space-y-2 max-w-lg mx-auto">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800">
-            <Calendar className="w-6 h-6 text-indigo-700 dark:text-indigo-300" />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800">
+            <Calendar className="w-6 h-6 text-blue-700 dark:text-blue-300" />
           </div>
           <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
             Your Personalized Compliance Roadmap
@@ -172,7 +172,7 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('agent0')}
-            className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-md bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 transition-colors cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             Complete Background Info
@@ -225,10 +225,10 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
       )}
 
       {/* Client Profile Summary Bar */}
-      <section className="rounded-lg border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-slate-900 p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <section className="rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50/70 dark:bg-slate-900 p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800 dark:text-indigo-200">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 px-2.5 py-0.5 text-[11px] font-semibold text-blue-800 dark:text-blue-200">
               <Layers className="w-3 h-3" />
               Compliance Roadmap
             </span>
@@ -407,7 +407,7 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
               onClick={() => setSelectedCategory(cat)}
               className={`rounded-full px-2.5 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  ? 'bg-blue-900 text-white border-blue-600'
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-800'
               }`}
             >
@@ -457,7 +457,7 @@ export const ClientRoadmapView: React.FC<ClientRoadmapViewProps> = ({
                     <span
                       className={`relative z-10 h-4 w-4 rounded-full border-2 border-white dark:border-slate-900 shadow-sm transition-transform ${
                         meta.dot
-                      } ${isSelected ? 'scale-125 ring-4 ring-indigo-500/20' : 'group-hover:scale-110'}`}
+                      } ${isSelected ? 'scale-125 ring-4 ring-blue-500/20' : 'group-hover:scale-110'}`}
                     />
 
                     {/* Card below spine */}

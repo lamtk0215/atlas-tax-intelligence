@@ -66,11 +66,11 @@ export const SourcesGovernanceView: React.FC<Props> = ({
   return (
     <div className="space-y-5">
       {hasHighlights && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-indigo-400/40 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-400/40 bg-blue-500/10 px-3 py-2 text-xs text-blue-100">
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-blue-300 shrink-0" />
             <span className="truncate">
-              <strong className="text-indigo-200">Highlighted by Agent 0:</strong>{' '}
+              <strong className="text-blue-200">Highlighted by Agent 0:</strong>{' '}
               {agent0Summary ?? 'Cited sources & updates'}
             </span>
           </div>
@@ -79,7 +79,7 @@ export const SourcesGovernanceView: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onOpenAgent0}
-                className="text-[11px] text-indigo-200 hover:text-white hover:underline font-medium"
+                className="text-[11px] text-blue-200 hover:text-white hover:underline font-medium"
               >
                 Back to Agent 0
               </button>
@@ -88,7 +88,7 @@ export const SourcesGovernanceView: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onResetAgent0}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-indigo-400/40 bg-indigo-500/15 text-[11px] text-indigo-200 hover:bg-indigo-500/25 transition"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-blue-400/40 bg-blue-500/15 text-[11px] text-blue-200 hover:bg-blue-500/25 transition"
               >
                 <RotateCcw className="w-3 h-3" /> Reset
               </button>
@@ -155,7 +155,7 @@ export const SourcesGovernanceView: React.FC<Props> = ({
                 key={s.url + s.name}
                 className={`flex items-start justify-between gap-3 rounded-md border p-3 transition-colors ${
                   isHighlighted
-                    ? 'border-indigo-400/60 bg-indigo-500/10 border-l-2 border-l-indigo-400'
+                    ? 'border-blue-400/60 bg-blue-500/10 border-l-2 border-l-blue-400'
                     : 'border-slate-800 bg-slate-950/60'
                 }`}
               >
@@ -164,7 +164,7 @@ export const SourcesGovernanceView: React.FC<Props> = ({
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate">{s.name}</span>
                     {isHighlighted && (
-                      <span className="px-1.5 py-0.2 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200 shrink-0">
+                      <span className="px-1.5 py-0.2 rounded border border-blue-400/40 bg-blue-500/20 text-[9px] font-semibold text-blue-200 shrink-0">
                         Cited by Agent 0
                       </span>
                     )}
@@ -208,7 +208,7 @@ export const SourcesGovernanceView: React.FC<Props> = ({
                   key={i}
                   className={`flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 transition-colors ${
                     isHighlighted
-                      ? 'border-indigo-400/60 bg-indigo-500/10 border-l-2 border-l-indigo-400'
+                      ? 'border-blue-400/60 bg-blue-500/10 border-l-2 border-l-blue-400'
                       : 'border-slate-800 bg-slate-950/60'
                   }`}
                 >
@@ -218,7 +218,7 @@ export const SourcesGovernanceView: React.FC<Props> = ({
                       {u.category}
                     </span>
                     {isHighlighted && (
-                      <span className="px-1.5 py-0.5 rounded border border-indigo-400/40 bg-indigo-500/20 text-[9px] font-semibold text-indigo-200">
+                      <span className="px-1.5 py-0.5 rounded border border-blue-400/40 bg-blue-500/20 text-[9px] font-semibold text-blue-200">
                         Agent 0
                       </span>
                     )}
@@ -246,10 +246,10 @@ export const SourcesGovernanceView: React.FC<Props> = ({
       </section>
 
       {/* Master Agent Roster Summary Card (moved to Agent 0 tab) */}
-      <section className="rounded-lg border border-indigo-500/30 bg-indigo-950/20 p-4 flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-lg border border-blue-500/30 bg-blue-950/20 p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-md border border-indigo-400/40 bg-indigo-500/20 flex items-center justify-center shrink-0">
-            <Bot className="w-4 h-4 text-indigo-300" />
+          <div className="w-8 h-8 rounded-md border border-blue-400/40 bg-blue-500/20 flex items-center justify-center shrink-0">
+            <Bot className="w-4 h-4 text-blue-300" />
           </div>
           <div className="space-y-0.5">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-white">
@@ -264,7 +264,7 @@ export const SourcesGovernanceView: React.FC<Props> = ({
           <button
             type="button"
             onClick={onOpenAgent0}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-indigo-400/50 bg-indigo-500/20 text-xs font-medium text-indigo-100 hover:bg-indigo-500/30 transition shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-blue-400/50 bg-blue-500/20 text-xs font-medium text-blue-100 hover:bg-blue-500/30 transition shrink-0"
           >
             Open Agent 0 (Master Orchestrator) <ArrowRight className="w-3.5 h-3.5" />
           </button>
