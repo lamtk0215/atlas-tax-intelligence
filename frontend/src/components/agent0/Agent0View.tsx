@@ -75,11 +75,12 @@ const ENTITY_OPTIONS: { value: Agent0EntityType; label: string }[] = [
 ];
 
 const EXAMPLE_PROMPTS: string[] = [
-  'My HK company year end is 31 March 2026 — when is my Profits Tax Return due?',
-  '新公司 2025 年 6 月成立，第一次報稅要幾時？',
-  'We want to stop operating and close our dormant HK company.',
-  'Change financial year end from 31 March to 31 December for a group.',
-  'Compare HK, UAE, Australia and UK corporate tax deadlines.',
+  'HK private limited company, FYE 31 March 2026, has tax representative, expected profit, with 5 employees — show all statutory audit, CR (NAR1) and tax deadlines.',
+  'HK private limited company, FYE 31 December 2025 (D Code), has tax representative, with employees — check if statutory audit is due after Profits Tax Return.',
+  '新成立香港私人有限公司，2025 年 6 月 15 日成立，預計首個財政年度結算日 2026 年 3 月 31 日，有稅務代表，無員工 — 第一次報稅及年審期限？',
+  'We want to cease operations on 30 June 2026 and close/deregister our HK private company (last FYE 31 December 2025, dormant, no employees, no debts).',
+  'HK group subsidiary changing financial year end from 31 March 2026 to 31 December 2026, has tax representative — what filings and notice dates apply?',
+  'Compare HK, UAE, Australia and UK corporate tax filing deadlines for a FYE 31 December 2025 private company.',
 ];
 
 const CORPORATE_CHANGE_OPTIONS: {
@@ -232,7 +233,7 @@ export const Agent0View: React.FC<Props> = ({
     window.setTimeout(() => setIsAnalyzing(false), 180);
   };
 
-  const handleConfirmPreview = () => {
+  const handleConfirmPreview = (openRoadmap = false) => {
     if (!parsedPreview) return;
     const cls = parsedPreview.classification;
     const profilePatch: Partial<Agent0Profile> = {
@@ -259,7 +260,11 @@ export const Agent0View: React.FC<Props> = ({
     onUpdateProfile(profilePatch);
     onSelectPurpose(parsedPreview.purposeId);
     onUpdateAnswers(parsedPreview.extractedFlags);
-    setActiveStep(3);
+    if (openRoadmap) {
+      onJumpToTab('roadmap');
+    } else {
+      setActiveStep(3);
+    }
   };
 
   const handleDateChange = (mode: Agent0DateMode, value: string) => {
@@ -579,11 +584,18 @@ export const Agent0View: React.FC<Props> = ({
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={handleConfirmPreview}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition"
+                  onClick={() => handleConfirmPreview(true)}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition cursor-pointer"
                 >
-                  Confirm &amp; Show My Deadlines &amp; Checklist
+                  Confirm &amp; Open Compliance Roadmap
                   <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleConfirmPreview(false)}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-indigo-400/50 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 hover:bg-indigo-500/20 transition cursor-pointer"
+                >
+                  Pre-fill Form Below
                 </button>
                 <button
                   type="button"

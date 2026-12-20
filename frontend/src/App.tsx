@@ -316,6 +316,7 @@ export default function App() {
     setMobileNavOpen(false);
     setFocusTarget(targetId ? { tab, id: targetId } : null);
     window.scrollTo({ top: 0, behavior: 'auto' });
+    document.querySelector('main')?.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const renderNavButtons = (collapsed: boolean) => (
